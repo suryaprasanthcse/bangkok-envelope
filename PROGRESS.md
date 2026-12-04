@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: Codex · P5 · since 2026-12-04 08:26 IST
+LOCK: free
 ```
 
 Only one agent writes to the repo at a time.
@@ -20,7 +20,7 @@ Only one agent writes to the repo at a time.
 | P2 Rules pack and compiler | Fri 10:00–12:30 | done (07:28–07:45) | G2 green | a904b9c | 36 rules, all quotes found; G2.4 GIS check skipped until P3. D-030–D-033 |
 | P3 Site data | Fri 12:30–14:30 | done (07:46–07:55) | G3 green | e51275c | 0.77 MB gzipped; default plot on Charoen Nakhon (30 m) |
 | P4 Envelope engine | Fri 14:30–19:30 | done (resumed 08:22–08:23) | G4 green | 5f57da8 | E0–E8, limits, 15 tests including A2–A8 and the Phase A budget. D-034. |
-| P5 Designs and checker | Fri 19:30–23:30 | done (08:26–08:39) | G5 green | pending | Two or more passing concepts per fixture/use. D-035–D-036. |
+| P5 Designs and checker | Fri 19:30–23:30 | done (08:26–08:39) | G5 green | 746bce3 | Two or more passing concepts per fixture/use. D-035–D-036. |
 | P6 Map, 3D and live loop | Sat 07:30–11:30 | not started | G6 | | |
 | P7 UI and client polish | Sat 11:30–15:30 | not started | G7 | | |
 | P8 Release candidate | Sat 15:30–16:30 | not started | G8 | | |
@@ -30,7 +30,7 @@ Only one agent writes to the repo at a time.
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
 
-- 2026-12-04 08:39 IST · P5 · Codex · Added G1–G4 concept programmes, deterministic floor-use polygons, recalculated area and parking totals, and an independent checker. Updated RESEARCH §3.2 and the B16 pack with the owner-approved clause 52(6) conditions. G5 checks frontage and fallback geometry, rectangle and L-shape programmes, the corner plane and four mutations. A2b verifies 7,120 m² office, 119 required spaces and 120 allocated spaces. · `G5 GREEN: vitest pass (2.8s)` (20 tests); `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass · G4 pass · G5 pass` · commit pending · next: P6 map, 3D and live loop.
+- 2026-12-04 08:39 IST · P5 · Codex · Added G1–G4 concept programmes, deterministic floor-use polygons, recalculated area and parking totals, and an independent checker. Updated RESEARCH §3.2 and the B16 pack with the owner-approved clause 52(6) conditions. G5 checks frontage and fallback geometry, rectangle and L-shape programmes, the corner plane and four mutations. A2b verifies 7,120 m² office, 119 required spaces and 120 allocated spaces. · `G5 GREEN: vitest pass (2.8s)` (20 tests); `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass · G4 pass · G5 pass` · commit 746bce3 · next: P6 map, 3D and live loop.
 
 - 2026-12-04 08:24 IST · P5 · Codex · Stopped during checker preparation under the owner's missing-rule stop condition. B16's fallback for buildings away from a public way is incomplete against the extracted ordinance. The rules pack and RESEARCH.md have not been edited. · G5 not run · P4 green at `5f57da8`; lock free · next: owner review of the B16 scope below.
 
