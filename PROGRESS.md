@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: Codex · P6 · since 2026-12-04 08:59 IST
+LOCK: free
 ```
 
 Only one agent writes to the repo at a time.
@@ -21,7 +21,7 @@ Only one agent writes to the repo at a time.
 | P3 Site data | Fri 12:30–14:30 | done (07:46–07:55) | G3 green | e51275c | 0.77 MB gzipped; default plot on Charoen Nakhon (30 m) |
 | P4 Envelope engine | Fri 14:30–19:30 | done (resumed 08:22–08:23) | G4 green | 5f57da8 | E0–E8, limits, 15 tests including A2–A8 and the Phase A budget. D-034. |
 | P5 Designs and checker | Fri 19:30–23:30 | done (08:26–08:39) | G5 green | 746bce3 | Two or more passing concepts per fixture/use. D-035–D-036. |
-| P6 Map, 3D and live loop | Sat 07:30–11:30 | done (basemap 08:59–09:03) | G6 green | pending | Local 3D at d890eb8, OpenFreeMap basemap and blocked-tile fallback. D-037–D-038. |
+| P6 Map, 3D and live loop | Sat 07:30–11:30 | done (basemap 08:59–09:03) | G6 green | 0d1ceb4 | Local 3D at d890eb8, OpenFreeMap basemap and blocked-tile fallback. D-037–D-038. |
 | P7 UI and client polish | Sat 11:30–15:30 | not started | G7 | | |
 | P8 Release candidate | Sat 15:30–16:30 | not started | G8 | | |
 | User: deploy, write-up, submit | Sat 18:00–22:00 | not started | n/a | | Agents do not deploy or submit |
@@ -30,7 +30,7 @@ Only one agent writes to the repo at a time.
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
 
-- 2026-12-04 09:03 IST · P6 · Codex · Reviewed OpenFreeMap terms and added the Liberty basemap with attribution and automatic local fallback. Marked D-036 and D-037 approved and recorded D-038. Browser tests intercepted all provider requests, checked attribution with a valid tile and confirmed live edits after blocking tiles. · `G6 GREEN: playwright pass (13.4s)` (7 tests; Phase A p95 4.40 ms; drag frame p95 16.80 ms) · commit pending · next: P7 UI, warnings and client polish.
+- 2026-12-04 09:03 IST · P6 · Codex · Reviewed OpenFreeMap terms and added the Liberty basemap with attribution and automatic local fallback. Marked D-036 and D-037 approved and recorded D-038. Browser tests intercepted all provider requests, checked attribution with a valid tile and confirmed live edits after blocking tiles. · `G6 GREEN: playwright pass (13.4s)` (7 tests; Phase A p95 4.40 ms; drag frame p95 16.80 ms) · commit 0d1ceb4 · next: P7 UI, warnings and client polish.
 
 - 2026-12-04 08:52 IST · P6 · Codex · Local MapLibre buildings and roads, step and concept meshes, Terra Draw editing, road width and type controls, two-phase worker and stale-response handling. Fixture DOM matches worker and hand calculations. Drag changed the plot without navigation. Verified the inland camera and the WebGL-disabled 2D plan. Static files total 0.752 MiB gzipped. · `G6 GREEN: playwright pass (10.3s)` (5 tests; Phase A p95 5.00 ms; drag frame p95 16.70 ms); full check through G6 passed before the added 2D case · commit d890eb8 · next: obtain owner approval for the OpenFreeMap terms check or sign off on the local map as the final basemap before starting P7.
 
