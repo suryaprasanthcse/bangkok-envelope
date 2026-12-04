@@ -177,3 +177,10 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Commit after each gate.
 - Agents never deploy, push, submit or create accounts, and never print or commit `.env`.
 - Rules are in CLAUDE.md and AGENTS.md (identical).
+
+## Build-time additions
+
+**D-027 · Playwright runs on the installed Microsoft Edge (`channel: 'msedge'`), not a downloaded browser.** (4 Dec 07:19, P0)
+- Reason: CLAUDE.md rule 8 limits downloads to named npm/pip packages; `npx playwright install` would fetch browser binaries. Edge is already on the user's Windows machine and is Chromium, so WebGL2 and workers behave like Chrome. `PW_CHANNEL=chrome` switches to the installed Chrome.
+- Basis: A (tooling).
+- Revisit if: the gates must run on a machine without Edge (CI). Then installing Playwright's Chromium needs the user's OK.

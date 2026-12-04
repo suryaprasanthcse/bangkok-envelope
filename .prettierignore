@@ -1,0 +1,5 @@
+dist
+node_modules
+sources
+public/data
+*.md

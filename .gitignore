@@ -12,3 +12,14 @@
 # General Machines assignment text (not ours to publish)
 BRIEF.md
 BRIEF-FULL.md
+
+# Build and test output
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.cache/
+sources/cache/
+__pycache__/
+.pytest_cache/
