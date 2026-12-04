@@ -3,6 +3,7 @@ import {
   hrAccessGfaCap,
   isLargeForParking,
   officeCap,
+  officeParkingAtGfa,
   openSpaceReq,
   parkingReq,
   regimeMaxGfa,
@@ -36,18 +37,7 @@ function parkingAtCap(
     return { parkingRequired: required, parkingAllocated: required };
   }
 
-  // D-011 and D-034: allocate the parking module within GFA, then apply B12 to the remaining office area.
-  const moduleArea = rule('P1').params.grossAreaPerSpace;
-  const requiredAt = (allocated: number) =>
-    parkingReq({ type, totalArea, isLarge, officeArea: Math.max(0, totalArea - allocated * moduleArea) });
-  let low = parkingReq({ type, totalArea, isLarge });
-  let high = parkingReq({ type, totalArea, isLarge, officeArea: totalArea });
-  while (low < high) {
-    const spaces = Math.floor((low + high) / 2);
-    if (requiredAt(spaces) > spaces) low = spaces + 1;
-    else high = spaces;
-  }
-  return { parkingRequired: requiredAt(low), parkingAllocated: low };
+  return officeParkingAtGfa(totalArea, isLarge);
 }
 
 export function computeLimits(

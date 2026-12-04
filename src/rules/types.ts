@@ -196,6 +196,18 @@ export interface RuleParams {
     frontSpace: number;
     frontSpaceOver3Storeys: number;
     rearWalkwayCommercial: number;
+    fallback: {
+      storeysOver: number;
+      heightOver: number;
+      residentialExemptMaxStoreys: number;
+      tallerStoreysOver: number;
+      continuousPerimeter: {
+        numerator: number;
+        denominator: number;
+      };
+      accessRoadWidth: number;
+      underBuildingClearHeight: number;
+    };
   };
   B17: {
     width: number;

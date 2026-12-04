@@ -220,3 +220,17 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Reason: in A2b, 120 allocated bays occupy 2,880 m². The remaining 7,120 m² of office requires 119 spaces. Allocating 119 bays would leave 7,144 m² of office at the same GFA and trigger a requirement of 120 spaces.
 - Basis: V for B12 rates, A for the D-011 parking module and preliminary area split, approved by the owner.
 - Revisit if: the mix, parking module, or treatment of parking in GFA changes.
+
+**D-035 · Complete the B16 fallback check in the rules pack.** (4 Dec 08:26, P5)
+- Record and check the residential exemption, connected open-space length, internal road width and under-building clearance in clause 52(6). Concepts aim for the primary clause 53 frontage test. Use “not checked” with a reason whenever supplied geometry cannot verify an applicable condition.
+- Reason: the checker needs the full fallback geometry when the building does not satisfy clause 53.
+- Basis: V, S7 pp. 15–16, Bangkok Building Control Ordinance clauses 52(6), 52(7) and 53. Approved by the owner.
+- Revisit if: new surveyed access or building geometry permits additional verification.
+
+**D-036 · Use geometric floor zones and straight access strips in the concept models.** (4 Dec 08:38, P5)
+- Store use polygons with their level and vertical extent. Recompute area and parking from those polygons. The condo podium reserves a lobby equivalent to one typical gross unit area. The office entrance circulation stays in the office use area.
+- Give the generator a front-aligned starting plate, a smaller tower plate where applicable, and separate ground and basement parking placements. Check the top parapet against the road and special-area heights, and measure the B6 threshold at the roof deck.
+- Model access as a straight strip with both end widths and the intervening clearance checked against the concept floor geometry. Verify the continuous front and side space independently from the incoming route. If the polygon or route is missing, report the affected condition as “not checked”.
+- Reason: use polygons can share a level and still add up, while straight strips and explicit footprints are measurable on a concept without surveyed circulation or structural details.
+- Basis: A for the layout and data representation, D-011, D-022, BLUEPRINT §6 and RESEARCH §4 row 3 for the measurement references. Made by Codex, pending owner review.
+- Revisit if: the design includes multiple connected route segments, a surveyed underside clearance, or a separate office lobby use.

@@ -161,6 +161,22 @@ export function parkingProvided(parkingArea: number): number {
   return Math.floor(parkingArea / rule('P1').params.grossAreaPerSpace + 1e-9);
 }
 
+/** Minimum allocation that fits within an office GFA and satisfies B12 on the resulting use split (D-034). */
+export function officeParkingAtGfa(totalArea: number, isLarge: boolean) {
+  const type = 'office';
+  const moduleArea = rule('P1').params.grossAreaPerSpace;
+  const requiredAt = (allocated: number) =>
+    parkingReq({ type, totalArea, isLarge, officeArea: Math.max(0, totalArea - allocated * moduleArea) });
+  let low = parkingReq({ type, totalArea, isLarge });
+  let high = parkingReq({ type, totalArea, isLarge, officeArea: totalArea });
+  while (low < high) {
+    const spaces = Math.floor((low + high) / 2);
+    if (requiredAt(spaces) > spaces) low = spaces + 1;
+    else high = spaces;
+  }
+  return { parkingRequired: requiredAt(low), parkingAllocated: low };
+}
+
 /** FAR with the opt-in ข้อ 55 rainwater bonus (Z11, D-009). Below the threshold there is no bonus. */
 export function farBonusRain(plotArea: number, storedVolume: number): number {
   const far = rule('Z1').params.far;

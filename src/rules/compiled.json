@@ -60,7 +60,7 @@
       }
     ],
     "sourceFile": "rules/bkk-2013-am2026-y8.yaml",
-    "sourceSha256": "d5439ae02b19d7a3e4415ae02b7c7d126e38ae37478e72fdfbe2823e7567a036"
+    "sourceSha256": "0c7419e7525b8aa8a1428fcc20245caaada50bb19a0ba76d9bd03813d921b9b7"
   },
   "order": [
     "Z1",
@@ -1141,13 +1141,25 @@
         "condo",
         "office"
       ],
-      "appliesWhen": "Design check. Otherwise a front open space of 6 m (12 m if over 3 storeys) linked to the road is needed. Commercial buildings also need a 2 m rear walkway (52(7)).",
+      "appliesWhen": "Design check. The fallback in 52(6) applies to commercial buildings and buildings over 2 storeys or 8 m away from a public way, with an exemption for residential buildings of up to 3 storeys. The continuous front or adjoining side space must connect to a public way. Commercial buildings also need a continuous 2 m rear walkway (52(7)).",
       "params": {
         "roadFacingPerimeterShare": 0.125,
         "maxDistanceFromRoad": 20,
         "frontSpace": 6,
         "frontSpaceOver3Storeys": 12,
-        "rearWalkwayCommercial": 2
+        "rearWalkwayCommercial": 2,
+        "fallback": {
+          "storeysOver": 2,
+          "heightOver": 8,
+          "residentialExemptMaxStoreys": 3,
+          "tallerStoreysOver": 3,
+          "continuousPerimeter": {
+            "numerator": 1,
+            "denominator": 6
+          },
+          "accessRoadWidth": 6,
+          "underBuildingClearHeight": 5
+        }
       },
       "citations": [
         {
@@ -1162,6 +1174,30 @@
           "clause": "BKK ข้อ 52 (6)",
           "quoteTh": "ให้มีที่ว่างด้านหน้ากว้างไม่น้อยกว่า 6 เมตร อาคารตามวรรคหนึ่งถ้าสูงเกิน 3 ชั้น ให้มีที่ว่างกว้างไม่น้อยกว่า 12 เมตร",
           "glossEn": "Otherwise a front open space ≥ 6 m wide; ≥ 12 m if over 3 storeys.",
+          "foundPage": 15
+        },
+        {
+          "source": "S7",
+          "clause": "BKK ข้อ 52 (6)",
+          "page": 15,
+          "quoteTh": "อาคารสูงเกิน 2 ชั้นหรือสูงเกิน 8 เมตร ยกเว้นอาคารอยู่อาศัยสูงไม่เกิน 3 ชั้น ที่ไม่อยู่ริมทางสาธารณะ",
+          "glossEn": "The rule covers buildings over 2 storeys or 8 m away from the public way, except residential buildings up to 3 storeys.",
+          "foundPage": 15
+        },
+        {
+          "source": "S7",
+          "clause": "BKK ข้อ 52 (6)",
+          "page": 15,
+          "quoteTh": "ที่ว่างตามวรรคหนึ่งและวรรคสอง ต้องมีพื้นที่ต่อเนื่องกันยาวไม่น้อยกว่า 1 ใน 6 ของความยาวเส้น รอบรูปภายนอกอาคารโดยอาจรวมที่ว่างด้านข้างที่ต่อเชื่อมกับที่ว่างด้านหน้าอาคารด้วยก็ได้",
+          "glossEn": "The open space must run continuously for at least one sixth of the outside perimeter, including adjoining side space if used.",
+          "foundPage": 15
+        },
+        {
+          "source": "S7",
+          "clause": "BKK ข้อ 52 (6)",
+          "page": 15,
+          "quoteTh": "และที่ว่างนี้ต้องต่อเชื่อมกับถนน ภายในกว้างไม่น้อยกว่า 6 เมตรออกสู่ทางสาธารณะได้ ถ้าหากเป็นถนนลอดใต้อาคาร ความสูงสุทธิของช่องลอดต้องไม่น้อย กว่า 5 เมตร",
+          "glossEn": "An internal road at least 6 m wide must connect the open space to a public way. Any passage beneath a building needs at least 5 m clear height.",
           "foundPage": 15
         },
         {
