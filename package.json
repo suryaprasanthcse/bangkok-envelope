@@ -15,7 +15,9 @@
     "check": "node scripts/check.mjs",
     "gate:1": "node scripts/gate.mjs 1",
     "rules": "node scripts/rules/compile.ts",
-    "gate:2": "node scripts/gate.mjs 2"
+    "gate:2": "node scripts/gate.mjs 2",
+    "site": "node scripts/site/build.ts",
+    "gate:3": "node scripts/gate.mjs 3"
   },
   "dependencies": {
     "manifold-3d": "^3.5.5",
