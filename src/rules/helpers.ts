@@ -203,3 +203,11 @@ export function hrAccessGfaCap(roads: FrontageRoad[]): number {
 export function stationRadius(): number {
   return rule('Z8').params.radius;
 }
+
+/** The stricter of the public-water setback (B2) and planting strip (Z9). */
+export function waterSetback(widthClass: 'lt10' | 'ge10' | 'large'): number {
+  const water = rule('B2').params;
+  const strip = rule('Z9').params;
+  if (widthClass === 'lt10') return Math.max(water.narrow, strip.l3StripNarrow);
+  return Math.max(widthClass === 'large' ? water.largeWater : water.wide, strip.l3StripWide);
+}

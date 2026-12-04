@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: free
+LOCK: Codex · P4 · since 2026-12-04 08:22 IST
 ```
 
 Only one agent writes to the repo at a time.
@@ -19,7 +19,7 @@ Only one agent writes to the repo at a time.
 | P1 Sources and extraction | Fri 09:00–10:00 | done (07:21–07:27) | G1 green | 0727137 | 14 PDFs hash-verified; glyph repairs D-028 |
 | P2 Rules pack and compiler | Fri 10:00–12:30 | done (07:28–07:45) | G2 green | a904b9c | 36 rules, all quotes found; G2.4 GIS check skipped until P3. D-030–D-033 |
 | P3 Site data | Fri 12:30–14:30 | done (07:46–07:55) | G3 green | e51275c | 0.77 MB gzipped; default plot on Charoen Nakhon (30 m) |
-| P4 Envelope engine | Fri 14:30–19:30 | paused (08:03–08:12) | G4 red | | Engine and fixtures in working tree. Stop after two gate failures. |
+| P4 Envelope engine | Fri 14:30–19:30 | done (resumed 08:22–08:23) | G4 green | pending | E0–E8, limits, 15 tests including A2–A8 and the Phase A budget. D-034. |
 | P5 Designs and checker | Fri 19:30–23:30 | not started | G5 | | |
 | P6 Map, 3D and live loop | Sat 07:30–11:30 | not started | G6 | | |
 | P7 UI and client polish | Sat 11:30–15:30 | not started | G7 | | |
@@ -29,6 +29,8 @@ Only one agent writes to the repo at a time.
 ## Log (newest first)
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
+
+- 2026-12-04 08:23 IST · P4 · Codex · E0–E8 and limits verified on rectangle, L-shape, corner, riverside, Taksin and station fixtures. Geometry invariants and the 30-vertex Phase A performance gate passed. A2b reports 119 required and 120 allocated spaces and checks allocated ≥ required (D-034). · `G4 GREEN: vitest pass (4.4s)`; 15 tests. · commit pending · next: P5 programme, designs and independent checker.
 
 - 2026-12-04 08:12 IST · P4 · Codex · Baseline at `7660b26`: `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass` (08:02 IST). G2 checked the tracked `public/data/zones.geojson`. Added E0–E8, limits, and G4 tests in the working tree. First run: `G4 RED: vitest FAIL (5.7s)` (empty-solid constructor, corrected). A focused run passed all 12 tests then present, with Phase A at 17.67 ms p95. Second run: `G4 RED: vitest FAIL (3.6s)` (14 of 15 passed, including all geometric fixtures and the performance budget). · No P4 implementation commit. · Next: clarify the preliminary office parking field against A2b, rerun G4 with a fresh lock, and proceed to P5 after green.
 
@@ -44,7 +46,6 @@ Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (pas
 
 ## Open issues
 
-- P4 parking assertion: the phase-B estimate allocates 120 spaces so a 10,000 m² office can fit its own parking under D-011 and D-012. With 119 bays, 10,000 − 119 × 24 = 7,144 m² of office would require ⌈7,144 / 60⌉ = 120. With 120 bays, the A2b split gives 7,120 m² of office and a design-specific requirement of 119 spaces. Proposed resolution: expose the 120-space preliminary allocation separately from the checker’s 119 required spaces at the A2b use split. Keep the A2b fixture unchanged.
 - BMA GIS licence unstated (D-015 fallback ready).
 - Riverside ordinance text unread (D-007). Apply the provisional caps; replace them if the gazette text becomes readable.
 - Parking counts toward FAR: still **inferred** (B13).

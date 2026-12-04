@@ -214,3 +214,9 @@ One entry per call made where the brief or the law left room. The brief says no 
 - (a) S17 (Taksin rule): its body font encodes every sara aa as sara am and the real sara am as a space + sara am ("อ ำนำจ" is อำนาจ). Repaired for S17 only; G1 now checks that every text has at least 3 sara aa per sara am, and that S17's 17 m / 27 m clauses read correctly.
 - (b) A digit stand-in for a tone mark is also repaired when it sits right after an upper vowel (ั ิ ี ึ ื ็), e.g. S6 "ที4 ปราศจาก" → "ที่ ปราศจาก". No real number follows an upper vowel directly.
 - Basis: I (G1 asserts the result). Revisit if: as D-028.
+
+**D-034 · Report required and allocated parking spaces as distinct fields.** (4 Dec 08:22, P4)
+- Required spaces come from B12 applied to the programme's use areas. Allocated spaces come from the parking module in that programme or layout. Verify allocated ≥ required.
+- Reason: in A2b, 120 allocated bays occupy 2,880 m². The remaining 7,120 m² of office requires 119 spaces. Allocating 119 bays would leave 7,144 m² of office at the same GFA and trigger a requirement of 120 spaces.
+- Basis: V for B12 rates, A for the D-011 parking module and preliminary area split, approved by the owner.
+- Revisit if: the mix, parking module, or treatment of parking in GFA changes.
