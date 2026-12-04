@@ -234,3 +234,11 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Reason: use polygons can share a level and still add up, while straight strips and explicit footprints are measurable on a concept without surveyed circulation or structural details.
 - Basis: A for the layout and data representation, D-011, D-022, BLUEPRINT §6 and RESEARCH §4 row 3 for the measurement references. Made by Codex, pending owner review.
 - Revisit if: the design includes multiple connected route segments, a surveyed underside clearance, or a separate office lobby use.
+
+**D-037 · Connect the local MapLibre view to the worker and committed site layers.** (4 Dec 08:49, P6)
+- Keep the committed roads, water, buildings and plotted meshes visible on the local background. Start the camera inland so the foreground skyline leaves the envelope visible. Browsers without WebGL2 show the local 2D plan and calculations.
+- Prefer operating platform lines to compatible station nodes when a name or network does not conflict and the geometries are within 75 m. The match distance is for associating the static data. The legal station catchment remains Z8.
+- Preserve frontage tags while moving vertices and identify nearby data when drawing new edges. Missing surveyed ROW widths and through-road continuity are editable inputs. The worker returns a quick envelope before the full result and discards stale responses.
+- Reason: the map and calculator can be tested with local data, and a dragged boundary needs to keep the owner's existing road inputs.
+- Basis: A for the camera, station matching and edit behaviour, D-013, D-015 and BLUEPRINT §8. Made by Codex, pending owner review.
+- Revisit if: surveyed frontages or station-platform relations are added, or the owner clears the OpenFreeMap terms check and selects a basemap that satisfies D-015.

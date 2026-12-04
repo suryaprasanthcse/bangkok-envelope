@@ -1,22 +1,101 @@
 /// <reference lib="webworker" />
-// The worker owns manifold-3d (BLUEPRINT §3). P0: spike only.
+// The worker owns manifold-3d and caches results for the current site (BLUEPRINT §8).
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
-import { loadManifold } from '../geo/manifold';
+import type { MeshOptions } from 'manifold-3d';
+import { checkDesign } from '../check/check-design';
+import { generateDesigns } from '../designs/generate';
+import { designTotals } from '../designs/programme';
+import type { Design } from '../designs/types';
+import { buildEnvelope, buildRegime } from '../engine/envelope';
+import type { SiteContext } from '../engine/types';
+import { loadManifold, type ManifoldToplevel } from '../geo/manifold';
+import { meshData, withGeometry } from '../geo/sections';
 import { runSpike } from '../geo/spike';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
 
+let site: SiteContext = {};
+let newest = 0;
+const cache = new Map<string, Extract<WorkerResponse, { kind: 'envelope'; ok: true }>>();
+const MEMO_SIZE = 12;
+
+function designMesh(wasm: ManifoldToplevel, design: Design): MeshOptions {
+  return withGeometry((own) => {
+    const meshes = design.floors
+      .filter(({ z1 }) => z1 > 0)
+      .map(({ polygon, z0, z1 }) => {
+        const section = own(new wasm.CrossSection(polygon, 'EvenOdd'));
+        const slab = own(wasm.Manifold.extrude(section, z1 - z0));
+        return meshData(own(slab.translate([0, 0, z0])));
+      });
+    const vertProperties = new Float32Array(
+      meshes.reduce((size, mesh) => size + mesh.vertProperties.length, 0),
+    );
+    const triVerts = new Uint32Array(meshes.reduce((size, mesh) => size + mesh.triVerts.length, 0));
+    let pos = 0;
+    let tri = 0;
+    for (const mesh of meshes) {
+      vertProperties.set(mesh.vertProperties, pos);
+      for (const index of mesh.triVerts) triVerts[tri++] = index + pos / 3;
+      pos += mesh.vertProperties.length;
+    }
+    return { numProp: 3, vertProperties, triVerts };
+  });
+}
+
 self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
-  const { seq } = ev.data;
+  const request = ev.data;
+  const { seq, kind } = request;
+  if (kind === 'site') {
+    site = request.context;
+    cache.clear();
+    return;
+  }
+  if (kind === 'envelope') newest = Math.max(newest, seq);
   try {
     const wasm = await loadManifold(wasmUrl);
     const t0 = performance.now();
-    const result = runSpike(wasm);
-    const msg: WorkerResponse = { seq, kind: 'spike', ok: true, result, ms: performance.now() - t0 };
+    if (kind === 'spike') {
+      const result = runSpike(wasm);
+      self.postMessage({ seq, kind, ok: true, result, ms: performance.now() - t0 } satisfies WorkerResponse);
+      return;
+    }
+    if (seq < newest) return;
+    const { input, phase, regime } = request;
+    const key = JSON.stringify([phase, regime, input]);
+    const cached = cache.get(key);
+    if (cached) {
+      self.postMessage({ ...cached, seq, ms: performance.now() - t0 });
+      return;
+    }
+    let msg: Extract<WorkerResponse, { kind: 'envelope'; ok: true }>;
+    if (phase === 'A') {
+      const result = buildRegime(wasm, input, regime ?? 'LR23', site, { phase: 'A' });
+      msg = { seq, kind, phase, ok: true, result, ms: performance.now() - t0 };
+    } else {
+      const envelope = buildEnvelope(wasm, input, site);
+      const generated = generateDesigns(wasm, input, envelope, site);
+      const designs = generated.designs.map((design) => ({
+        design,
+        mesh: designMesh(wasm, design),
+        totals: designTotals(wasm, input, design),
+        checklist: checkDesign(wasm, input, design, site).items,
+      }));
+      msg = {
+        seq,
+        kind,
+        phase,
+        ok: true,
+        result: { envelope, designs, issues: generated.issues },
+        ms: performance.now() - t0,
+      };
+    }
+    cache.set(key, msg);
+    if (cache.size > MEMO_SIZE) cache.delete(cache.keys().next().value!);
     self.postMessage(msg);
   } catch (e) {
-    const msg: WorkerResponse = { seq, kind: 'spike', ok: false, error: String(e) };
+    const msg: WorkerResponse = { seq, kind, ok: false, error: e instanceof Error ? e.message : String(e) };
     self.postMessage(msg);
   }
 };

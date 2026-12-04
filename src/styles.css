@@ -7,21 +7,96 @@ body,
 }
 .app {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) 330px;
   height: 100%;
+  color: #1c3638;
+  background: #f8f8f2;
+}
+.map-shell {
+  position: relative;
+  min-height: 350px;
+  background: #efede4;
 }
 .map {
-  position: relative;
+  position: absolute;
+  inset: 0;
+}
+.plan-map {
+  width: 100%;
+  height: 100%;
+}
+.map-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+}
+.map-tools button {
+  padding: 7px 10px;
+  border: 1px solid #a5b2a8;
+  border-radius: 5px;
+  color: #1c3638;
+  background: #fcfbf6;
+}
+.map-tools button[aria-pressed='true'] {
+  background: #1c6368;
+  color: white;
+}
+.map-message {
+  position: absolute;
+  inset: auto 10px 10px;
+  padding: 10px;
+  background: #fcfbf6;
 }
 .panel {
-  padding: 12px 16px;
+  padding: 20px 18px;
   overflow: auto;
-  border-left: 1px solid #ddd;
+  border-left: 1px solid #cdd5cd;
   font-size: 14px;
 }
 .panel h1 {
-  font-size: 16px;
-  margin: 0 0 8px;
+  font-size: 20px;
+  margin: 0 0 18px;
+}
+.panel label {
+  display: grid;
+  grid-template-columns: 1fr minmax(115px, 1.3fr);
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.panel select,
+.panel input[type='number'] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid #a5b2a8;
+  border-radius: 4px;
+  color: inherit;
+  background: #fff;
+}
+.panel label.checkbox {
+  display: flex;
+}
+.step-description {
+  padding: 9px 10px;
+  background: #e1eeeb;
+  border-left: 3px solid #428c87;
+}
+.status {
+  font-size: 13px;
+}
+.regimes {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 12px 0 16px;
+}
+.regimes strong {
+  display: inline-block;
+  min-width: 35px;
 }
 .panel dl {
   display: grid;
@@ -35,4 +110,16 @@ body,
   margin: 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(350px, 55vh) auto;
+    height: auto;
+    min-height: 100%;
+  }
+  .panel {
+    border-left: 0;
+    border-top: 1px solid #cdd5cd;
+  }
 }

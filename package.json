@@ -19,7 +19,8 @@
     "site": "node scripts/site/build.ts",
     "gate:3": "node scripts/gate.mjs 3",
     "gate:4": "node scripts/gate.mjs 4",
-    "gate:5": "node scripts/gate.mjs 5"
+    "gate:5": "node scripts/gate.mjs 5",
+    "gate:6": "node scripts/gate.mjs 6"
   },
   "dependencies": {
     "manifold-3d": "^3.5.5",

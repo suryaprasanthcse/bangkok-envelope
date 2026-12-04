@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: free
+LOCK: Codex · P6 · since 2026-12-04 08:41 IST
 ```
 
 Only one agent writes to the repo at a time.
@@ -21,7 +21,7 @@ Only one agent writes to the repo at a time.
 | P3 Site data | Fri 12:30–14:30 | done (07:46–07:55) | G3 green | e51275c | 0.77 MB gzipped; default plot on Charoen Nakhon (30 m) |
 | P4 Envelope engine | Fri 14:30–19:30 | done (resumed 08:22–08:23) | G4 green | 5f57da8 | E0–E8, limits, 15 tests including A2–A8 and the Phase A budget. D-034. |
 | P5 Designs and checker | Fri 19:30–23:30 | done (08:26–08:39) | G5 green | 746bce3 | Two or more passing concepts per fixture/use. D-035–D-036. |
-| P6 Map, 3D and live loop | Sat 07:30–11:30 | not started | G6 | | |
+| P6 Map, 3D and live loop | Sat 07:30–11:30 | local work done (08:41–08:52); basemap terms pending | G6 green | pending | Live 3D, local data and 2D fallback verified. D-037. |
 | P7 UI and client polish | Sat 11:30–15:30 | not started | G7 | | |
 | P8 Release candidate | Sat 15:30–16:30 | not started | G8 | | |
 | User: deploy, write-up, submit | Sat 18:00–22:00 | not started | n/a | | Agents do not deploy or submit |
@@ -29,6 +29,8 @@ Only one agent writes to the repo at a time.
 ## Log (newest first)
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
+
+- 2026-12-04 08:52 IST · P6 · Codex · Local MapLibre buildings and roads, step and concept meshes, Terra Draw editing, road width and type controls, two-phase worker and stale-response handling. Fixture DOM matches worker and hand calculations. Drag changed the plot without navigation. Verified the inland camera and the WebGL-disabled 2D plan. Static files total 0.752 MiB gzipped. · `G6 GREEN: playwright pass (10.3s)` (5 tests; Phase A p95 5.00 ms; drag frame p95 16.70 ms); full check through G6 passed before the added 2D case · commit pending · next: obtain owner approval for the OpenFreeMap terms check or sign off on the local map as the final basemap before starting P7.
 
 - 2026-12-04 08:39 IST · P5 · Codex · Added G1–G4 concept programmes, deterministic floor-use polygons, recalculated area and parking totals, and an independent checker. Updated RESEARCH §3.2 and the B16 pack with the owner-approved clause 52(6) conditions. G5 checks frontage and fallback geometry, rectangle and L-shape programmes, the corner plane and four mutations. A2b verifies 7,120 m² office, 119 required spaces and 120 allocated spaces. · `G5 GREEN: vitest pass (2.8s)` (20 tests); `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass · G4 pass · G5 pass` · commit 746bce3 · next: P6 map, 3D and live loop.
 
@@ -53,5 +55,5 @@ Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (pas
 - BMA GIS licence unstated (D-015 fallback ready).
 - Riverside ordinance text unread (D-007). Apply the provisional caps; replace them if the gazette text becomes readable.
 - Parking counts toward FAR: still **inferred** (B13).
-- OpenFreeMap terms to be checked in P6 (D-025).
+- **P6 blocker — OpenFreeMap terms.** PLAN P6 and D-025 require checking the provider terms. The repository has no local copy, and the owner requires approval for new external access. The working app uses the committed site data and sends no requests to outside services. To close P6, approve an external terms check and decide whether an offline tile asset is needed under D-015, or approve the existing local-data basemap.
 - BMA layer 2 holds more ordinances in the context box than RESEARCH §3.4 lists (1.3 Thonburi bank opposite Rattanakosin, 1.4 around Wat Arun, 2.5 around Somdet Ya park, 6.25 Charoen Rat road, 6.31, 3.1). All are unread, so they are warnings on overlap (CLAUDE.md). P3 checked: none of them touches ย.8-18; the only warning area that does is the Krung Thonburi Road ordinance (6.23), which RESEARCH already lists. Worth a line in the write-up.
