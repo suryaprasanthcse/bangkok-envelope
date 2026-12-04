@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: Claude (build session) · P8 follow-up · since 2026-12-04 11:03 IST
+LOCK: free
 ```
 
 Only one agent writes to the repo at a time.
@@ -24,11 +24,14 @@ Only one agent writes to the repo at a time.
 | P6 Map, 3D and live loop | Sat 07:30–11:30 | done (basemap 08:59–09:03) | G6 green | 0d1ceb4 | Local 3D at d890eb8, OpenFreeMap basemap and blocked-tile fallback. D-037–D-038. |
 | P7 UI and client polish | Sat 11:30–15:30 | done (09:04–09:20) | G7 green | 7c41eae | Client panels, real special-area warnings, accessibility, D-039. |
 | P8 Release candidate | Sat 15:30–16:30 | done (09:21–09:27) | G8 green | ef6ac81 | Root and subpath previews, secret scan and release documentation. D-040. |
+| P8 follow-up (owner review) | Fri 11:03– | done | G8 green | a392c72 | Check statuses, one area format, road-width bounds, per-edge setbacks. D-041–D-043; D-039/D-040 owner-approved. |
 | User: deploy, write-up, submit | Sat 18:00–22:00 | not started | n/a | | Agents do not deploy or submit |
 
 ## Log (newest first)
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
+
+- 2026-12-04 11:42 IST · P8 follow-up · Claude (build session) · Owner review fixes. (1) Each checklist line lists every rule it depends on and shows the weakest status (total floor area incl. parking now I via B13; open space, parking, side/rear setbacks A); new test asserts no line is ever stronger than its weakest rule (D-043). (2) One formatter (`src/format.ts`) for every area (thousands separators, 2 decimals) in panels and checklist; the plot area for limits is floored to 0.01 m² in engine, checker and designs, and the Site panel shows "FAR 6 × plot … = …" (D-042). (3) ROW widths outside 1–100 m are refused with an inline warning and an alert; no envelope is computed (D-041); unit and browser tests. (4) Road, side/rear, water and high-rise ring setbacks are measured per edge and shown in an edge table with the governing edge; a corner-plot test proves a building 2.5 m from a 6 m road fails although the global minimum would pass. D-039 and D-040 marked owner-approved. G8 first failed only because an earlier `vite preview` (PID 7596) held port 4317; the owner stopped it. `dist/` rebuilt. · `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass · G4 pass · G5 pass · G6 pass · G7 pass · G8 pass`; `G8 GREEN: release build, preview and secret scan pass (63.4s)` · commit a392c72 · next: owner deploy, write-up and submit.
 
 - 2026-12-04 09:27 IST · P8 · Codex · Built the deployable root output in `dist/` and verified the `/test-base/` build. Each preview ran all 12 G6/G7 tests, including both shapes, accessibility and the blocked OpenFreeMap tile fallback. JavaScript was 0.813 MB gzip on both paths. The credential-pattern scan passed and confirmed .env ignored and untracked. Added README deployment instructions, copyright and attribution. · `G8 GREEN: release build, preview and secret scan pass (72.7s)`; `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass · G4 pass · G5 pass · G6 pass · G7 pass · G8 pass` · commit ef6ac81 · next: owner handoff.
 
