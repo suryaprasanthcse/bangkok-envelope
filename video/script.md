@@ -54,3 +54,40 @@ The caption column is the exact on-screen and SRT copy. Times are seconds from t
 | End | 222 | 232 | end | Live tool · https://bangkok-envelope.netlify.app<br>Source · https://github.com/suryaprasanthcse/bangkok-envelope | README.md and PROGRESS.md FAR-label follow-up for the live URL. Repository URL supplied in the task and checked against the configured Git remote. |
 
 The scene explaining corrections distinguishes planning cross-checks, the checker review, and owner feedback. The repo does not attribute every correction to an independent test or to a particular AI.
+
+## Narration
+
+The voiceover explains the visual cues and adds context for the live interactions. Times are seconds from the start. The separate narration subtitles use this wording.
+
+| Start | End | Spoken text | Source notes |
+| ---: | ---: | --- | --- |
+| 0.55 | 12 | Say you’re looking at a plot in Bangkok. Before commissioning a design, you want to know what could fit and what limits it. | BLUEPRINT.md §0; DECISIONS.md D-002. |
+| 12 | 21 | That takes more than looking up the zoning. Thai planning and building rules measure different things. | DECISIONS.md D-001 and D-003; BLUEPRINT.md §5. |
+| 21 | 26 | Floor area ratio compares all the stacked floor areas with the land area. | rules/bkk-2013-am2026-y8.yaml Z1. |
+| 26 | 31 | Measure open space from above. Even an overhang counts as cover. | DECISIONS.md D-004; rules/bkk-2013-am2026-y8.yaml Z2, B10. |
+| 31 | 36 | A setback moves the building line inward, leaving a gap at the boundary. | DECISIONS.md D-005, D-032; rules/bkk-2013-am2026-y8.yaml B1, B4. |
+| 36 | 41 | The road plane rises as you move away from the opposite road edge. | DECISIONS.md D-006; rules/bkk-2013-am2026-y8.yaml B3 (I for the pack entry). |
+| 41 | 46 | At twenty-three metres to the roof deck, high-rise rules kick in. | rules/bkk-2013-am2026-y8.yaml B6 (V); DECISIONS.md D-020. |
+| 46 | 51 | Together, those limits give you a three-dimensional space to design within. | BLUEPRINT.md §5; DECISIONS.md D-020. |
+| 51 | 61.5 | The demo applies Bangkok’s twenty-thirteen plan, as amended in twenty twenty-six, to a plot on Charoen Nakhon Road in Khlong San. | DECISIONS.md D-001, D-017, D-024; README.md. |
+| 61.5 | 72 | The base ratio is six here. A condo and an office on the same plot can have different limits because offices also face zoning tiers. | DECISIONS.md D-002, D-012; rules/bkk-2013-am2026-y8.yaml Z1, Z3, Z4, Z7, Z8. |
+| 72 | 79 | The rule pack holds thirty-six entries. The calculator loads the compiled values from that file. | PROGRESS.md P2 log; DECISIONS.md D-024; src/rules/helpers.ts; rules/bkk-2013-am2026-y8.yaml Z1–Z12, B1–B17, SA1–SA4, EIA1–EIA2 and P1. |
+| 79 | 86 | Where there’s a Thai quote, a test checks it against the extracted source text. | PLAN.md G2; DECISIONS.md D-028, D-033. |
+| 86 | 93 | The status tells you whether the entry is verified, inferred from a source, or assumed by the tool. | DECISIONS.md status legend; DECISIONS.md D-024. |
+| 93 | 99 | Start with the whole plot as a solid. Cut out any land where building is excluded. | BLUEPRINT.md §5 E0, E1; DECISIONS.md D-020. |
+| 99 | 105 | Then move in the road face and the side and rear faces. Their distances can differ. | BLUEPRINT.md §5 E2, E3; DECISIONS.md D-005, D-032. |
+| 105 | 111 | A regime can cap the roof. The road height plane trims the solid wherever it sits lower. | BLUEPRINT.md §5 E4, E5; DECISIONS.md D-006, D-020. |
+| 111 | 120 | Special areas can lower part of the roof. Area limits sit over the shape, and the final floor slices feed the designs. | BLUEPRINT.md §5 E6–E8; DECISIONS.md D-007, D-008, D-020. |
+| 120 | 128 | Watch the envelope change as the corner moves. Narrow the road and the high-rise option drops out on this plot. | PLAN.md G6; DECISIONS.md D-017, D-037; rules/bkk-2013-am2026-y8.yaml B8. |
+| 128 | 136 | Switch to office and the office tier governs. The slider lets you see which constraints change the shape. | DECISIONS.md D-039; BLUEPRINT.md §5; rules/bkk-2013-am2026-y8.yaml Z4, Z7, Z8. |
+| 136 | 144 | This multiplication shows the base zoning allowance. The office tier sets a lower cap for these designs. | DECISIONS.md D-012, D-042; PROGRESS.md FAR-label follow-up; rules/bkk-2013-am2026-y8.yaml Z1, Z4. |
+| 144 | 152 | Compare a tower on a podium with one that parks underground. The independent checklist shows the measured result and the rules behind it. | BLUEPRINT.md §7; DECISIONS.md D-036, D-039, D-043. “One” refers to the other concept. |
+| 152 | 162 | The team researched the rules before building. Claude handled the scaffold, sources, rule pack and site data. Codex took the geometry onward. | PROGRESS.md Planning and P0–P8 entries; DECISIONS.md D-026. |
+| 162 | 173 | The parts had test gates. Hand-calculated results for a rectangle and an L-shaped plot gave the tests a comparison. A writer lock kept edits serial. | PLAN.md two-shape rule and Appendix A; PROGRESS.md writer lock; DECISIONS.md D-026. |
+| 173 | 180 | Office open space has a plot-area minimum. Road setbacks can start at the centreline or the edge. | DECISIONS.md D-004, D-005; PROGRESS.md Planning follow-up. |
+| 180 | 187 | Riverside caps here are provisional. Checker review caught missing access conditions in the ordinance. | DECISIONS.md D-007, D-035; PROGRESS.md Planning and P5 entries; rules/bkk-2013-am2026-y8.yaml SA2 (I), B16. |
+| 187 | 194 | A checklist label now follows the weakest rule involved. Consistent area precision makes the displayed multiplication add up. | DECISIONS.md D-042, D-043; PROGRESS.md P8 owner review. |
+| 194 | 201 | Implausible road widths stop the calculation. A corner-plot test exposed the need to check each road edge separately. | DECISIONS.md D-041, D-043; PROGRESS.md P8 owner review. |
+| 201 | 211.5 | Parking counts towards floor area in this model by inference. The riverside caps need a fresh check against the original gazette text. | DECISIONS.md D-007, D-011; PROGRESS.md Open issues; rules/bkk-2013-am2026-y8.yaml SA2 (I), B13 (I). |
+| 211.5 | 222 | Unread ordinances get warnings where they overlap the plot. Detailed structure, internal fire systems and lifts still need separate work. | DECISIONS.md D-008, D-023, D-039; PROGRESS.md Open issues. |
+| 222 | 232 | Try the live tool to explore a plot. The repository link takes you to the rules, decisions, and tests behind it. | README.md; DECISIONS.md D-024; PLAN.md gates. Repository URL supplied in the task. |

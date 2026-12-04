@@ -2,7 +2,7 @@
 
 import { execFile as execFileCallback, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -19,13 +19,16 @@ const work = join(out, 'frames');
 const fps = 30;
 const viewport = { width: 1920, height: 1080 };
 const demoUrl = 'http://127.0.0.1:4317/';
-const localMap = process.argv.slice(2).includes('--local-map');
 const actions = process.argv.slice(2);
-if (actions.some((arg) => arg !== '--local-map')) throw new Error('Usage: node video/render.mjs [--local-map]');
+const localMap = actions.includes('--local-map');
+const narrationOnly = actions.includes('--narration-only');
+if (actions.some((arg) => !['--local-map', '--narration-only'].includes(arg)) || (localMap && narrationOnly)) {
+  throw new Error('Usage: node video/render.mjs [--local-map | --narration-only]');
+}
 
-function run(command, args) {
+function run(command, args, cwd = root) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd: root, stdio: 'inherit', windowsHide: true });
+    const child = spawn(command, args, { cwd, stdio: 'inherit', windowsHide: true });
     child.once('error', reject);
     child.once('exit', (code, signal) => {
       if (code === 0) resolve();
@@ -38,8 +41,7 @@ function stamp(seconds) {
   return new Date(Math.round(seconds * 1000)).toISOString().slice(11, 23).replace('.', ',');
 }
 
-async function readScript() {
-  const md = await readFile(join(video, 'script.md'), 'utf8');
+function readScript(md) {
   const cues = Array.from(md.matchAll(/^\| ([^|]+?) \| (\d+(?:\.\d+)?) \| (\d+(?:\.\d+)?) \| ([\w-]+) \| ([^|]+?) \| ([^|]+?) \|$/gm),
     ([, section, start, end, visual, caption, sources]) => ({
       section, start: Number(start), end: Number(end), visual,
@@ -50,6 +52,21 @@ async function readScript() {
     throw new Error('The script table must contain contiguous, non-empty cues.');
   }
   return cues;
+}
+
+function readNarration(md, total) {
+  const cues = Array.from(md.matchAll(/^\| (\d+(?:\.\d+)?) \| (\d+(?:\.\d+)?) \| ([^|]+?) \| [^|]+? \|$/gm),
+    ([, start, end, caption]) => ({ start: Number(start), end: Number(end), caption }));
+  if (!cues.length || cues.at(-1).end !== total || cues.some((cue, i) =>
+    cue.start >= cue.end || (i > 0 && cue.start !== cues[i - 1].end))) {
+    throw new Error('Narration must have contiguous, non-empty cues ending with the picture.');
+  }
+  return cues;
+}
+
+function writeSubtitles(name, cues) {
+  return writeFile(join(video, name), cues.map((cue, index) =>
+    `${index + 1}\n${stamp(cue.start)} --> ${stamp(cue.end)}\n${cue.caption}\n`).join('\n'));
 }
 
 async function serveScenes() {
@@ -281,10 +298,7 @@ async function encode(list, total) {
     '-an', '-vf', `fps=${fps}`, '-t', String(total), '-c:v', 'libx264', '-preset', 'fast',
     '-crf', '19', '-threads', '4', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', target,
   ]);
-  const { stdout } = await execFile('ffprobe', [
-    '-v', 'error', '-show_streams', '-show_format', '-of', 'json', target,
-  ]);
-  const { streams, format } = JSON.parse(stdout);
+  const { streams, format } = await probe(target);
   const [stream] = streams;
   if (streams.length !== 1 || stream.codec_name !== 'h264' || stream.avg_frame_rate !== `${fps}/1` ||
       stream.width !== viewport.width || stream.height !== viewport.height ||
@@ -301,59 +315,148 @@ async function encode(list, total) {
   console.log(`Rendered ${format.duration} seconds and ${format.size} bytes to ${target}`);
 }
 
-await mkdir(work, { recursive: true });
-await mkdir(join(out, 'stills'), { recursive: true });
-const cues = await readScript();
-const total = cues.at(-1).end;
-await writeFile(join(video, 'explainer.srt'), cues.map((cue, index) =>
-  `${index + 1}\n${stamp(cue.start)} --> ${stamp(cue.end)}\n${cue.caption}\n`).join('\n'));
-
-const previewDir = await mkdtemp(join(out, 'preview-'));
-if (dirname(previewDir) !== out) throw new Error('Preview directory must be inside video/out.');
-let previewServer;
-let sceneServer;
-let browser;
-const allFrames = new Map();
-try {
-  const buildArgs = ['run', 'build', '--', '--base', '/', '--outDir', relative(root, previewDir)];
+async function synthesize(cues, dir) {
+  const tasks = cues.map((cue, index) => ({
+    // Guide the English voice on the place names and keep the subtitles the canonical spelling.
+    text: cue.caption.replace('Charoen Nakhon', 'Charuhn Nakhon').replace('Khlong San', 'Klong Sahn'),
+    path: join(dir, `speech-${index}.wav`),
+  }));
   if (process.platform === 'win32') {
-    await run('cmd.exe', ['/d', '/c', 'npm.cmd', ...buildArgs]);
-  } else {
-    await run('npm', buildArgs);
+    const manifest = join(dir, 'manifest.json');
+    await writeFile(manifest, JSON.stringify(tasks));
+    try {
+      await run('powershell.exe', [
+        '-NoLogo', '-NoProfile', '-NonInteractive', '-File', join(video, 'narrate.ps1'), '-Manifest', manifest,
+      ]);
+      return tasks;
+    } catch (error) {
+      console.warn(`Windows speech unavailable (${error.message}). Using the FFmpeg flite voice.`);
+    }
   }
-  previewServer = await preview({
-    root, base: '/', build: { outDir: previewDir },
-    preview: { host: '127.0.0.1', port: 4317, strictPort: true },
-  });
-  sceneServer = await serveScenes();
-  browser = await chromium.launch({
-    channel: process.env.PW_CHANNEL ?? 'msedge',
-  });
-  const context = await browser.newContext({ viewport });
-  const sceneUrl = `http://127.0.0.1:${sceneServer.address().port}/index.html`;
-  const demo = await context.newPage();
-  await demo.goto(sceneUrl);
-  await demo.waitForFunction(() => typeof window.renderScene === 'function');
-  const demoCues = cues.filter(({ section }) => section === 'Live demo');
-  const app = await prepareDemo(demo, demoCues[0], total);
-  const cdp = await context.newCDPSession(demo);
-  for (const cue of demoCues) {
-    console.log(`Capturing ${cue.visual}`);
-    allFrames.set(cue, await recordDemo(demo, app, cdp, cue, total));
+  console.log('Narration voice: FFmpeg flite slt');
+  for (const [index, cue] of tasks.entries()) {
+    const textFile = `speech-${index}.txt`;
+    await writeFile(join(dir, textFile), cue.text.replaceAll('’', "'"));
+    await run('ffmpeg', [
+      '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `flite=textfile=${textFile}:voice=slt`,
+      cue.path,
+    ], dir);
   }
-  if (!localMap) await expect(app.getByTestId('map')).toHaveAttribute('data-basemap', 'openfreemap');
-  await demo.close();
-
-  const slides = await context.newPage();
-  await slides.goto(sceneUrl);
-  await slides.waitForFunction(() => typeof window.renderScene === 'function');
-  for (const cue of cues.filter((item) => !allFrames.has(item))) {
-    allFrames.set(cue, await illustrate(slides, cue, total));
-  }
-} finally {
-  await browser?.close();
-  sceneServer?.close();
-  await previewServer?.close();
-  await rm(previewDir, { recursive: true, force: true });
+  return tasks;
 }
-await encode(cues.flatMap((cue) => allFrames.get(cue)), total);
+
+async function probe(path) {
+  const { stdout } = await execFile('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', path]);
+  return JSON.parse(stdout);
+}
+
+async function addNarration(cues, total) {
+  const target = join(out, 'explainer.mp4');
+  const original = await probe(target);
+  const picture = original.streams.find((stream) => stream.codec_type === 'video');
+  if (picture?.codec_name !== 'h264' || Math.abs(Number(original.format.duration) - total) > 1 / fps) {
+    throw new Error('Existing explainer picture does not match the narration timeline. Run the full render.');
+  }
+
+  const dir = await mkdtemp(join(out, 'narration-'));
+  if (dirname(dir) !== out) throw new Error('Narration directory must be inside video/out.');
+  try {
+    const tracks = await synthesize(cues, dir);
+    const lengths = await Promise.all(tracks.map(async ({ path }) => Number((await probe(path)).format.duration)));
+    const labels = cues.map((_, index) => `[voice${index}]`);
+    const clips = cues.map((cue, index) => {
+      const duration = cue.end - cue.start;
+      const speed = Math.max(1, lengths[index] / (duration - 0.18));
+      if (!Number.isFinite(speed) || speed > 1.55) {
+        throw new Error(`Narration cue at ${stamp(cue.start)} does not fit at a clear speaking speed.`);
+      }
+      return `[${index + 1}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=mono,` +
+        `atempo=${speed.toFixed(5)},apad=whole_dur=${duration},atrim=duration=${duration},` +
+        `asetpts=PTS-STARTPTS${labels[index]}`;
+    });
+    const lead = 'anullsrc=r=48000:cl=mono,aformat=sample_fmts=fltp,' +
+      `atrim=duration=${cues[0].start}[lead]`;
+    const assemble = `[lead]${labels.join('')}concat=n=${cues.length + 1}:v=0:a=1,` +
+      'loudnorm=I=-16:TP=-1.5:LRA=7[narration]';
+    const result = join(dir, 'explainer.mp4');
+    await run('ffmpeg', [
+      '-hide_banner', '-loglevel', 'error', '-y', '-i', target,
+      ...tracks.flatMap(({ path }) => ['-i', path]),
+      '-filter_complex', [lead, ...clips, assemble].join(';'),
+      '-map', '0:v:0', '-map', '[narration]', '-c:v', 'copy', '-c:a', 'aac',
+      '-ar', '48000', '-b:a', '96k', '-metadata:s:a:0', 'language=eng',
+      '-t', String(total), '-movflags', '+faststart', result,
+    ]);
+    const voiced = await probe(result);
+    const [image, voice] = voiced.streams;
+    if (voiced.streams.length !== 2 || voice.codec_name !== 'aac' ||
+        image.nb_frames !== picture.nb_frames || Math.abs(Number(voice.duration) - total) > 0.06) {
+      throw new Error('Narration output is missing the full voice track or original picture frames.');
+    }
+    await rename(result, target);
+    console.log(`Narrated video: ${voiced.format.duration} seconds, ${voiced.format.size} bytes.`);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+async function renderPicture(cues, total) {
+  await mkdir(work, { recursive: true });
+  await mkdir(join(out, 'stills'), { recursive: true });
+  const previewDir = await mkdtemp(join(out, 'preview-'));
+  if (dirname(previewDir) !== out) throw new Error('Preview directory must be inside video/out.');
+  let previewServer;
+  let sceneServer;
+  let browser;
+  const allFrames = new Map();
+  try {
+    const buildArgs = ['run', 'build', '--', '--base', '/', '--outDir', relative(root, previewDir)];
+    if (process.platform === 'win32') {
+      await run('cmd.exe', ['/d', '/c', 'npm.cmd', ...buildArgs]);
+    } else {
+      await run('npm', buildArgs);
+    }
+    previewServer = await preview({
+      root, base: '/', build: { outDir: previewDir },
+      preview: { host: '127.0.0.1', port: 4317, strictPort: true },
+    });
+    sceneServer = await serveScenes();
+    browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
+    const context = await browser.newContext({ viewport });
+    const sceneUrl = `http://127.0.0.1:${sceneServer.address().port}/index.html`;
+    const demo = await context.newPage();
+    await demo.goto(sceneUrl);
+    await demo.waitForFunction(() => typeof window.renderScene === 'function');
+    const demoCues = cues.filter(({ section }) => section === 'Live demo');
+    const app = await prepareDemo(demo, demoCues[0], total);
+    const cdp = await context.newCDPSession(demo);
+    for (const cue of demoCues) {
+      console.log(`Capturing ${cue.visual}`);
+      allFrames.set(cue, await recordDemo(demo, app, cdp, cue, total));
+    }
+    if (!localMap) await expect(app.getByTestId('map')).toHaveAttribute('data-basemap', 'openfreemap');
+    await demo.close();
+
+    const slides = await context.newPage();
+    await slides.goto(sceneUrl);
+    await slides.waitForFunction(() => typeof window.renderScene === 'function');
+    for (const cue of cues.filter((item) => !allFrames.has(item))) {
+      allFrames.set(cue, await illustrate(slides, cue, total));
+    }
+  } finally {
+    await browser?.close();
+    sceneServer?.close();
+    await previewServer?.close();
+    await rm(previewDir, { recursive: true, force: true });
+  }
+  await encode(cues.flatMap((cue) => allFrames.get(cue)), total);
+}
+
+const script = await readFile(join(video, 'script.md'), 'utf8');
+const cues = readScript(script);
+const total = cues.at(-1).end;
+const narration = readNarration(script, total);
+await writeSubtitles('explainer.srt', cues);
+await writeSubtitles('narration.srt', narration);
+if (!narrationOnly) await renderPicture(cues, total);
+await addNarration(narration, total);

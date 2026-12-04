@@ -1,0 +1,119 @@
+1
+00:00:00,550 --> 00:00:12,000
+Say you’re looking at a plot in Bangkok. Before commissioning a design, you want to know what could fit and what limits it.
+
+2
+00:00:12,000 --> 00:00:21,000
+That takes more than looking up the zoning. Thai planning and building rules measure different things.
+
+3
+00:00:21,000 --> 00:00:26,000
+Floor area ratio compares all the stacked floor areas with the land area.
+
+4
+00:00:26,000 --> 00:00:31,000
+Measure open space from above. Even an overhang counts as cover.
+
+5
+00:00:31,000 --> 00:00:36,000
+A setback moves the building line inward, leaving a gap at the boundary.
+
+6
+00:00:36,000 --> 00:00:41,000
+The road plane rises as you move away from the opposite road edge.
+
+7
+00:00:41,000 --> 00:00:46,000
+At twenty-three metres to the roof deck, high-rise rules kick in.
+
+8
+00:00:46,000 --> 00:00:51,000
+Together, those limits give you a three-dimensional space to design within.
+
+9
+00:00:51,000 --> 00:01:01,500
+The demo applies Bangkok’s twenty-thirteen plan, as amended in twenty twenty-six, to a plot on Charoen Nakhon Road in Khlong San.
+
+10
+00:01:01,500 --> 00:01:12,000
+The base ratio is six here. A condo and an office on the same plot can have different limits because offices also face zoning tiers.
+
+11
+00:01:12,000 --> 00:01:19,000
+The rule pack holds thirty-six entries. The calculator loads the compiled values from that file.
+
+12
+00:01:19,000 --> 00:01:26,000
+Where there’s a Thai quote, a test checks it against the extracted source text.
+
+13
+00:01:26,000 --> 00:01:33,000
+The status tells you whether the entry is verified, inferred from a source, or assumed by the tool.
+
+14
+00:01:33,000 --> 00:01:39,000
+Start with the whole plot as a solid. Cut out any land where building is excluded.
+
+15
+00:01:39,000 --> 00:01:45,000
+Then move in the road face and the side and rear faces. Their distances can differ.
+
+16
+00:01:45,000 --> 00:01:51,000
+A regime can cap the roof. The road height plane trims the solid wherever it sits lower.
+
+17
+00:01:51,000 --> 00:02:00,000
+Special areas can lower part of the roof. Area limits sit over the shape, and the final floor slices feed the designs.
+
+18
+00:02:00,000 --> 00:02:08,000
+Watch the envelope change as the corner moves. Narrow the road and the high-rise option drops out on this plot.
+
+19
+00:02:08,000 --> 00:02:16,000
+Switch to office and the office tier governs. The slider lets you see which constraints change the shape.
+
+20
+00:02:16,000 --> 00:02:24,000
+This multiplication shows the base zoning allowance. The office tier sets a lower cap for these designs.
+
+21
+00:02:24,000 --> 00:02:32,000
+Compare a tower on a podium with one that parks underground. The independent checklist shows the measured result and the rules behind it.
+
+22
+00:02:32,000 --> 00:02:42,000
+The team researched the rules before building. Claude handled the scaffold, sources, rule pack and site data. Codex took the geometry onward.
+
+23
+00:02:42,000 --> 00:02:53,000
+The parts had test gates. Hand-calculated results for a rectangle and an L-shaped plot gave the tests a comparison. A writer lock kept edits serial.
+
+24
+00:02:53,000 --> 00:03:00,000
+Office open space has a plot-area minimum. Road setbacks can start at the centreline or the edge.
+
+25
+00:03:00,000 --> 00:03:07,000
+Riverside caps here are provisional. Checker review caught missing access conditions in the ordinance.
+
+26
+00:03:07,000 --> 00:03:14,000
+A checklist label now follows the weakest rule involved. Consistent area precision makes the displayed multiplication add up.
+
+27
+00:03:14,000 --> 00:03:21,000
+Implausible road widths stop the calculation. A corner-plot test exposed the need to check each road edge separately.
+
+28
+00:03:21,000 --> 00:03:31,500
+Parking counts towards floor area in this model by inference. The riverside caps need a fresh check against the original gazette text.
+
+29
+00:03:31,500 --> 00:03:42,000
+Unread ordinances get warnings where they overlap the plot. Detailed structure, internal fire systems and lifts still need separate work.
+
+30
+00:03:42,000 --> 00:03:52,000
+Try the live tool to explore a plot. The repository link takes you to the rules, decisions, and tests behind it.
