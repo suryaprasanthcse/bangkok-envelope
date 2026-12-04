@@ -3,10 +3,12 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { MeshOptions } from 'manifold-3d';
 import { checkDesign } from '../check/check-design';
+import { item, type CheckItem } from '../check/result';
 import { generateDesigns } from '../designs/generate';
 import { designTotals } from '../designs/programme';
 import type { Design } from '../designs/types';
 import { buildEnvelope, buildRegime } from '../engine/envelope';
+import { inspectSite } from '../engine/site-diagnostics';
 import type { SiteContext } from '../engine/types';
 import { loadManifold, type ManifoldToplevel } from '../geo/manifold';
 import { meshData, withGeometry } from '../geo/sections';
@@ -75,19 +77,52 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       msg = { seq, kind, phase, ok: true, result, ms: performance.now() - t0 };
     } else {
       const envelope = buildEnvelope(wasm, input, site);
-      const generated = generateDesigns(wasm, input, envelope, site);
+      const generated = generateDesigns(wasm, input, envelope, site, input.options?.design);
+      const diagnostics = inspectSite(wasm, input, site, envelope.nearStation);
+      const siteChecks: CheckItem[] = [];
+      if (diagnostics.warnings.some(({ kind }) => kind === 'krung-thonburi')) {
+        siteChecks.push(
+          item(
+            'krung-thonburi',
+            'SA4',
+            'Krung Thonburi Road ordinance',
+            'not checked',
+            'Plot overlaps ordinance',
+            'Verify applicable conditions',
+            '',
+            'The ordinance text is unread.',
+          ),
+        );
+      }
+      if (
+        input.options?.riversideProvisional === false &&
+        diagnostics.warnings.some(({ kind }) => kind === 'riverside')
+      ) {
+        siteChecks.push(
+          item(
+            'riverside-disabled',
+            'SA2',
+            'Riverside height limits',
+            'not checked',
+            'Provisional caps switched off',
+            'Verify applicable conditions',
+            '',
+            'The primary ordinance text is unread.',
+          ),
+        );
+      }
       const designs = generated.designs.map((design) => ({
         design,
         mesh: designMesh(wasm, design),
         totals: designTotals(wasm, input, design),
-        checklist: checkDesign(wasm, input, design, site).items,
+        checklist: [...checkDesign(wasm, input, design, site).items, ...siteChecks],
       }));
       msg = {
         seq,
         kind,
         phase,
         ok: true,
-        result: { envelope, designs, issues: generated.issues },
+        result: { envelope, site: diagnostics, designs, issues: generated.issues },
         ms: performance.now() - t0,
       };
     }

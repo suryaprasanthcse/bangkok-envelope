@@ -1,5 +1,13 @@
 import type { BuildingKind } from '../rules/helpers';
 
+export interface DesignOptions {
+  efficiency?: number;
+  unitArea?: number;
+  parkingFloorHeight?: number;
+  lobbyHeight?: number;
+  towerPlateTarget?: number;
+}
+
 // Concept assumptions from D-011, D-022 and BLUEPRINT §6.
 export const designDefaults = {
   efficiency: { condo: 0.75, office: 0.8 } satisfies Record<BuildingKind, number>,

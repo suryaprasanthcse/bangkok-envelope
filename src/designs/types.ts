@@ -1,6 +1,7 @@
 import type { Polygon } from '../engine/types';
 import type { Vec2 } from '../geo/projection';
 import type { BuildingKind, Regime } from '../rules/helpers';
+export type { DesignOptions } from '../engine/assumptions';
 
 export type FloorUse = 'residential' | 'office' | 'parking' | 'lobby' | 'amenity';
 
@@ -33,12 +34,4 @@ export interface Design {
   fireAccess?: AccessStrip;
   unitArea?: number;
   efficiency?: number;
-}
-
-export interface DesignOptions {
-  efficiency?: number;
-  unitArea?: number;
-  parkingFloorHeight?: number;
-  lobbyHeight?: number;
-  towerPlateTarget?: number;
 }

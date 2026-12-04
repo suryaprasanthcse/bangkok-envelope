@@ -249,3 +249,11 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Reason: a contextual basemap adds labels and orientation. The committed map keeps the site usable when the public service is unavailable.
 - Basis: V, [OpenFreeMap Terms of Service](https://openfreemap.org/tos/) (updated 24 Nov 2026), [attribution and public instance policy](https://openfreemap.org/#attribution) and [Liberty integration guide](https://openfreemap.org/quick_start/). Owner-authorized conditional on those terms.
 - Revisit if: the terms, attribution, allowed assets or service availability change.
+
+**D-039 · Group the client view into site and envelope, rules, and design comparison.** (4 Dec 09:16, P7)
+- Use the worker's plot intersections against the committed zone and ordinance polygons. Show applicable warnings above the panels, and let the viewer show the special areas on the map. Show the office zoning tier separately from the buildable floor-area cap.
+- Keep measured values and citations with each checklist result. Identify unread applicable ordinances or switched-off provisional limits as “not checked” with the reason.
+- Add the owner-approved `axe-core` development dependency to scan the three panels in the browser scenario gate.
+- Reason: the regulations, concept quantities and data gaps need to be distinguishable during a client review.
+- Basis: A for layout and test wiring, made by Codex, pending owner review. The owner approved the test dependency.
+- Revisit if: additional ordinance geometries, status metadata or accessibility requirements are added.

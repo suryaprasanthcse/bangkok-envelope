@@ -2,6 +2,7 @@ import type { MeshOptions } from 'manifold-3d';
 import type { Vec2 } from '../geo/projection';
 import type { BuildingKind, Regime } from '../rules/helpers';
 import type { RuleId } from '../rules/types';
+import type { DesignOptions } from './assumptions';
 
 export type EdgeTag =
   | { kind: 'private' }
@@ -28,6 +29,7 @@ export interface PlotInput {
     rainwaterVolume?: number;
     riversideProvisional?: boolean;
     floorHeight?: number;
+    design?: DesignOptions;
   };
 }
 
@@ -38,6 +40,14 @@ export type Platform =
   { kind: 'point'; location: Vec2 } | { kind: 'line'; line: Vec2[] } | { kind: 'polygon'; rings: Polygon };
 
 export interface SiteContext {
+  zones?: { code: string; polygons: Polygon[] }[];
+  warningAreas?: {
+    id: string;
+    name: string;
+    kind: 'riverside' | 'taksin' | 'krung-thonburi' | 'unread';
+    zone?: number;
+    polygons: Polygon[];
+  }[];
   plannedRightsOfWay?: Polygon[];
   stations?: { operating: boolean; location: Vec2; platforms?: Platform[] }[];
   /** Pre-extracted riverside bands indexed in the same order as SA2. */

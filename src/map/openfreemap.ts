@@ -119,7 +119,10 @@ export function addOpenFreeMap(map: Map, state: (value: 'local' | 'loading' | 'o
         const id = PREFIX + layer.id;
         layers.push(id);
         // Keep the three-dimensional context independent of the public tile style.
-        map.addLayer({ ...layer, id, source: PREFIX + layer.source }, 'context-buildings');
+        map.addLayer(
+          { ...layer, id, source: PREFIX + layer.source },
+          map.getLayer('ordinance-areas') ? 'ordinance-areas' : 'context-buildings',
+        );
       }
       if (!sources.length || !layers.length) throw new Error('No usable vector basemap layers.');
       configured = true;

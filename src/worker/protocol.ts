@@ -5,6 +5,7 @@ import type { Design } from '../designs/types';
 import type { designTotals } from '../designs/programme';
 import type { EnvelopeResult, PhaseAEnvelope, PlotInput, SiteContext } from '../engine/types';
 import type { Regime } from '../rules/helpers';
+import type { inspectSite } from '../engine/site-diagnostics';
 
 export type WorkerRequest =
   | { seq: number; kind: 'spike' }
@@ -20,6 +21,7 @@ export interface RenderedDesign {
 
 export interface FullResult {
   envelope: EnvelopeResult;
+  site: ReturnType<typeof inspectSite>;
   designs: RenderedDesign[];
   issues: { id: Design['id']; reason: string }[];
 }

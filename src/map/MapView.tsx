@@ -21,6 +21,7 @@ interface Props {
   ring: Vec2[];
   step?: Step;
   concept?: RenderedDesign;
+  showAreas: boolean;
   mode: 'select' | 'polygon';
   onPlotChange: (ring: Vec2[], replaced: boolean) => void;
   onMapError: (message: string) => void;
@@ -38,6 +39,18 @@ function siteStyle(data: SiteData, center: Vec2): maplibregl.StyleSpecification 
       roads: { type: 'geojson', data: data.roads },
       water: { type: 'geojson', data: data.water },
       stations: { type: 'geojson', data: data.stations },
+      ordinances: {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: data.specialAreas.features.filter(
+            ({ geometry, properties }) =>
+              geometry &&
+              (['riverside', 'taksin'].includes(String(properties.kind)) || properties.code === '6.23'),
+          ),
+        },
+        attribution: 'Special areas © Bangkok Metropolitan Administration',
+      },
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': '#efede4' } },
@@ -63,6 +76,16 @@ function siteStyle(data: SiteData, center: Vec2): maplibregl.StyleSpecification 
         paint: {
           'line-color': '#fdfbf6',
           'line-width': ['case', ['>', ['coalesce', ['get', 'rowWidth'], 0], 15], 5, 2],
+        },
+      },
+      {
+        id: 'ordinance-areas',
+        type: 'fill',
+        source: 'ordinances',
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-color': ['match', ['get', 'kind'], 'riverside', '#b6394a', 'taksin', '#7646a5', '#a7741b'],
+          'fill-opacity': 0.3,
         },
       },
       {
@@ -125,7 +148,7 @@ export function MapView(props: Props) {
   const polygon = useRef<FeatureId | undefined>(undefined);
   const appliedRing = useRef<Vec2[] | undefined>(undefined);
   const syncing = useRef(false);
-  const { data, ring, step, concept, mode } = props;
+  const { data, ring, step, concept, mode, showAreas } = props;
 
   useEffect(() => {
     if (!el.current) return;
@@ -155,6 +178,16 @@ export function MapView(props: Props) {
       const layer = createThreeLayer('three-envelope');
       map.addLayer(layer);
       layerRef.current = layer;
+      let contextCenter = center;
+      map.on('moveend', () => {
+        const { lng, lat } = map.getCenter();
+        if (Math.hypot(lng - contextCenter[0], lat - contextCenter[1]) < 0.002) return;
+        contextCenter = [lng, lat];
+        map
+          .getSource<maplibregl.GeoJSONSource>('context')
+          ?.setData(buildingsNear(data.buildings, contextCenter));
+      });
+      map.setLayoutProperty('ordinance-areas', 'visibility', current.current.showAreas ? 'visible' : 'none');
       show(layer, current.current.step, current.current.concept);
       const draw = new TerraDraw({
         adapter: new TerraDrawMapLibreGLAdapter({ map }),
@@ -180,8 +213,10 @@ export function MapView(props: Props) {
         { type: 'Feature', geometry: displayedPolygon(initial), properties: { mode: 'polygon' } },
       ])[0].id;
       appliedRing.current = initial;
-      draw.setMode('select');
-      if (polygon.current !== undefined) draw.selectFeature(polygon.current);
+      const initialMode = current.current.mode;
+      draw.setMode(initialMode);
+      if (initialMode === 'select' && polygon.current !== undefined) draw.selectFeature(polygon.current);
+      element.dataset.drawReady = 'true';
       const emit = (id: FeatureId, replaced: boolean) => {
         const feature = draw.getSnapshot().find((shape) => shape.id === id);
         if (feature?.geometry.type !== 'Polygon') return;
@@ -221,6 +256,12 @@ export function MapView(props: Props) {
   useEffect(() => {
     if (layerRef.current) show(layerRef.current, step, concept);
   }, [step, concept]);
+
+  useEffect(() => {
+    const map = window.__map;
+    if (map?.getLayer('ordinance-areas'))
+      map.setLayoutProperty('ordinance-areas', 'visibility', showAreas ? 'visible' : 'none');
+  }, [showAreas]);
 
   useEffect(() => {
     const draw = drawRef.current;

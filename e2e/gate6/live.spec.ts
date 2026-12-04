@@ -1,26 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
 import { readFileSync, readdirSync } from 'node:fs';
-import type { FullResult } from '../../src/worker/protocol';
-import type { Vec2 } from '../../src/geo/projection';
+import type {} from '../../src/map/test-hooks';
 
 const provider = 'https://tiles.openfreemap.org';
 test.beforeEach(async ({ page }) => {
   await page.route(`${provider}/**`, (route) => route.fulfill({ json: {} }));
 });
-
-interface FixtureControls {
-  load: (name: 'R1' | 'L1', width?: number) => void;
-  result: () => FullResult | undefined;
-  projectVertex: (index: number, dx?: number, dy?: number) => { x: number; y: number } | undefined;
-  setVertex: (index: number, point: Vec2) => void;
-  ring: () => Vec2[];
-}
-declare global {
-  interface Window {
-    __envelopeFixture?: FixtureControls;
-  }
-}
 
 async function values(page: Page) {
   const rows = ['gfa-max', 'footprint-area', 'maximum-height'] as const;

@@ -9,7 +9,7 @@ import {
   type Segment,
 } from '../geo/polygon';
 import { toLocal, type Vec2 } from '../geo/projection';
-import { rule } from '../rules/helpers';
+import { pack, rule } from '../rules/helpers';
 
 type Properties = Record<string, unknown>;
 type Collection = FeatureCollection<Geometry, Properties>;
@@ -37,6 +37,7 @@ export interface SiteData {
   context: SiteContext;
   localRoads: LocalRoad[];
   waterEdges: { segments: Segment[]; widthClass: 'ge10' | null }[];
+  attribution: { sources: { name: string; licence: string; url: string; layers: string[] }[] };
 }
 
 async function read<T>(path: string): Promise<T> {
@@ -68,7 +69,12 @@ function localSegments(geometry: Geometry): Segment[] {
   return localPolygons(geometry).flatMap((polygon) => polygon.flatMap(ringSegments));
 }
 
-function buildContext(stations: Collection, specialAreas: Collection, planned: Collection): SiteContext {
+function buildContext(
+  stations: Collection,
+  specialAreas: Collection,
+  planned: Collection,
+  zones: Collection,
+): SiteContext {
   const operating = stations.features.filter(({ properties }) => properties.operating === true);
   const platforms = operating.flatMap(({ geometry, properties }) =>
     geometry.type === 'LineString'
@@ -113,6 +119,35 @@ function buildContext(stations: Collection, specialAreas: Collection, planned: C
     .center;
   const bands = rule('SA2').params.bands;
   return {
+    zones: zones.features.flatMap(({ geometry, properties }) =>
+      properties.zone === pack.pack.zone && geometry
+        ? [{ code: String(properties.code), polygons: localPolygons(geometry) }]
+        : [],
+    ),
+    warningAreas: specialAreas.features.flatMap(({ geometry, properties }, i) => {
+      if (!geometry) return [];
+      const name = String(properties.name ?? properties.code ?? '');
+      const kind =
+        properties.kind === 'riverside'
+          ? 'riverside'
+          : properties.kind === 'taksin'
+            ? 'taksin'
+            : properties.kind === 'warning'
+              ? properties.code === '6.23'
+                ? 'krung-thonburi'
+                : 'unread'
+              : null;
+      if (!kind) return [];
+      return [
+        {
+          id: String(i),
+          name,
+          kind,
+          zone: typeof properties.zone === 'number' ? properties.zone : undefined,
+          polygons: localPolygons(geometry),
+        },
+      ];
+    }),
     stations: [...platformRows, ...nodeRows],
     riversideBands: specialAreas.features.flatMap(({ geometry, properties }) => {
       if (properties.kind !== 'riverside-band' || !geometry) return [];
@@ -125,18 +160,29 @@ function buildContext(stations: Collection, specialAreas: Collection, planned: C
 }
 
 export async function loadSiteData(): Promise<SiteData> {
-  const [buildings, roads, water, stations, zones, specialAreas, planned, planting, defaultPlot] =
-    await Promise.all([
-      read<Collection>('buildings.geojson'),
-      read<Collection>('roads.geojson'),
-      read<Collection>('water.geojson'),
-      read<Collection>('stations.geojson'),
-      read<Collection>('zones.geojson'),
-      read<Collection>('special-areas.geojson'),
-      read<Collection>('planned-roads.geojson'),
-      read<Collection>('l2l3.geojson'),
-      read<DefaultPlot>('default-plot.json'),
-    ]);
+  const [
+    buildings,
+    roads,
+    water,
+    stations,
+    zones,
+    specialAreas,
+    planned,
+    planting,
+    defaultPlot,
+    attribution,
+  ] = await Promise.all([
+    read<Collection>('buildings.geojson'),
+    read<Collection>('roads.geojson'),
+    read<Collection>('water.geojson'),
+    read<Collection>('stations.geojson'),
+    read<Collection>('zones.geojson'),
+    read<Collection>('special-areas.geojson'),
+    read<Collection>('planned-roads.geojson'),
+    read<Collection>('l2l3.geojson'),
+    read<DefaultPlot>('default-plot.json'),
+    read<SiteData['attribution']>('ATTRIBUTION.json'),
+  ]);
   const l2 = planting.features
     .filter(({ properties }) => String(properties.type).startsWith('ล.2'))
     .flatMap(({ geometry }) => localSegments(geometry));
@@ -165,7 +211,8 @@ export async function loadSiteData(): Promise<SiteData> {
     zones,
     specialAreas,
     localRoads,
-    context: buildContext(stations, specialAreas, planned),
+    context: buildContext(stations, specialAreas, planned, zones),
+    attribution,
     initial: {
       ...defaultPlot,
       ring: defaultPlot.ring.map(toLocal),

@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: free
+LOCK: Codex · P7 · since 2026-12-04 09:04 IST
 ```
 
 Only one agent writes to the repo at a time.
@@ -22,13 +22,15 @@ Only one agent writes to the repo at a time.
 | P4 Envelope engine | Fri 14:30–19:30 | done (resumed 08:22–08:23) | G4 green | 5f57da8 | E0–E8, limits, 15 tests including A2–A8 and the Phase A budget. D-034. |
 | P5 Designs and checker | Fri 19:30–23:30 | done (08:26–08:39) | G5 green | 746bce3 | Two or more passing concepts per fixture/use. D-035–D-036. |
 | P6 Map, 3D and live loop | Sat 07:30–11:30 | done (basemap 08:59–09:03) | G6 green | 0d1ceb4 | Local 3D at d890eb8, OpenFreeMap basemap and blocked-tile fallback. D-037–D-038. |
-| P7 UI and client polish | Sat 11:30–15:30 | not started | G7 | | |
+| P7 UI and client polish | Sat 11:30–15:30 | done (09:04–09:20) | G7 green | pending | Client panels, real special-area warnings, accessibility, D-039. |
 | P8 Release candidate | Sat 15:30–16:30 | not started | G8 | | |
 | User: deploy, write-up, submit | Sat 18:00–22:00 | not started | n/a | | Agents do not deploy or submit |
 
 ## Log (newest first)
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
+
+- 2026-12-04 09:20 IST · P7 · Codex · Added the site, envelope, rules and design panels; live site warnings from committed zones and ordinance polygons; the provisional caps toggle; regulatory sources and Thai quotes; independent checklist outcomes and reasons; and the owner-approved axe test dependency. G7 verified a click-drawn L1, real riverside, Taksin, Krung Thonburi and outside-zone scenarios, both platform distance cases, EIA and the tablet panels. Fixed draw readiness and verified the interaction in three repeat runs. · `G7 GREEN: playwright pass (18.6s)` (5 tests, no critical axe findings) · commit pending · next: P8 release build and root/subpath preview checks.
 
 - 2026-12-04 09:03 IST · P6 · Codex · Reviewed OpenFreeMap terms and added the Liberty basemap with attribution and automatic local fallback. Marked D-036 and D-037 approved and recorded D-038. Browser tests intercepted all provider requests, checked attribution with a valid tile and confirmed live edits after blocking tiles. · `G6 GREEN: playwright pass (13.4s)` (7 tests; Phase A p95 4.40 ms; drag frame p95 16.80 ms) · commit 0d1ceb4 · next: P7 UI, warnings and client polish.
 
