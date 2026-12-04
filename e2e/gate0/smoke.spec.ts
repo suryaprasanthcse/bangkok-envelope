@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test';
 
 test('P0 skeleton loads with map, box, polygon and worker geometry', async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ json: {} }));
   const errors: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());

@@ -9,6 +9,7 @@ import { toLocal, toLonLat, type Vec2 } from '../geo/projection';
 import type { RenderedDesign } from '../worker/protocol';
 import { buildingsNear, type SiteData } from './site-data';
 import { createThreeLayer, type ThreeLayer } from './threeLayer';
+import { addOpenFreeMap, mapRequest } from './openfreemap';
 
 const ENVELOPE_COLORS = [
   0x80b9ba, 0xa4755d, 0xc88f46, 0x55a194, 0xd6a053, 0x266982, 0xad4a51, 0x428c87, 0x13646a,
@@ -130,6 +131,8 @@ export function MapView(props: Props) {
     if (!el.current) return;
     const center = centerOf(current.current.ring);
     let map: maplibregl.Map;
+    const element = el.current;
+    let stopBasemap: (() => void) | undefined;
     try {
       map = new maplibregl.Map({
         container: el.current,
@@ -140,6 +143,7 @@ export function MapView(props: Props) {
         bearing: 75,
         pixelRatio: Math.min(devicePixelRatio, 1.5),
         canvasContextAttributes: { antialias: true },
+        transformRequest: mapRequest,
       });
     } catch {
       current.current.onMapError('The 3D map needs WebGL2. Calculations are still available.');
@@ -199,8 +203,12 @@ export function MapView(props: Props) {
         emit(id, true);
         syncing.current = false;
       });
+      stopBasemap = addOpenFreeMap(map, (state) => {
+        element.dataset.basemap = state;
+      });
     });
     return () => {
+      stopBasemap?.();
       drawRef.current?.stop();
       drawRef.current = null;
       layerRef.current = null;
@@ -230,5 +238,5 @@ export function MapView(props: Props) {
     if (mode === 'select' && polygon.current !== undefined) draw.selectFeature(polygon.current);
   }, [mode]);
 
-  return <div ref={el} className="map" data-testid="map" />;
+  return <div ref={el} className="map" data-testid="map" data-basemap="local" />;
 }

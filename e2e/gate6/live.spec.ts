@@ -4,6 +4,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import type { FullResult } from '../../src/worker/protocol';
 import type { Vec2 } from '../../src/geo/projection';
 
+const provider = 'https://tiles.openfreemap.org';
+test.beforeEach(async ({ page }) => {
+  await page.route(`${provider}/**`, (route) => route.fulfill({ json: {} }));
+});
+
 interface FixtureControls {
   load: (name: 'R1' | 'L1', width?: number) => void;
   result: () => FullResult | undefined;
@@ -43,6 +48,7 @@ test('R1 and L1 show the worker and hand-calculated dimensions for both road wid
     const url = new URL(request.url());
     if (
       ['http:', 'https:'].includes(url.protocol) &&
+      url.origin !== provider &&
       !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
     ) {
       external.push(url.origin);
@@ -162,4 +168,57 @@ test('the 2D plan preserves geometry and limits when WebGL is unavailable', asyn
   await page.goto('/#fixture=R1');
   await expect(page.getByRole('img', { name: '2D site plan and envelope footprint' })).toBeVisible();
   await expect(page.getByTestId('gfa-max')).toHaveText('12000.00 m²');
+});
+
+const mockStyle = {
+  version: 8,
+  sources: { test: { type: 'vector', tiles: [`${provider}/gate-vector/{z}/{x}/{y}.pbf`] } },
+  layers: [
+    {
+      id: 'water',
+      type: 'fill',
+      source: 'test',
+      'source-layer': 'water',
+      paint: { 'fill-color': '#cee1ea' },
+    },
+  ],
+};
+
+test('the online basemap shows required attribution with usable tiles', async ({ page }) => {
+  await page.route(`${provider}/styles/liberty`, (route) => route.fulfill({ json: mockStyle }));
+  await page.route(`${provider}/gate-vector/**`, (route) =>
+    route.fulfill({
+      contentType: 'application/x-protobuf',
+      body: Buffer.from([0x1a, 12, 0x0a, 5, 0x77, 0x61, 0x74, 0x65, 0x72, 0x28, 0x80, 0x20, 0x78, 2]),
+    }),
+  );
+  await page.goto('/#fixture=R1');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-basemap', 'openfreemap');
+  await expect(page.getByRole('link', { name: '© OpenMapTiles' })).toBeAttached();
+  await expect(page.getByTestId('gfa-max')).toHaveText('12000.00 m²');
+});
+
+test('blocked OpenFreeMap tiles restore the local site map and keep the editing session', async ({
+  page,
+}) => {
+  let blocked = 0;
+  await page.route(`${provider}/styles/liberty`, (route) => route.fulfill({ json: mockStyle }));
+  await page.route(`${provider}/gate-vector/**`, (route) => {
+    blocked++;
+    return route.abort('internetdisconnected');
+  });
+  await page.goto('/#fixture=L1');
+  await expect.poll(() => blocked).toBeGreaterThan(0);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-basemap', 'local');
+  expect(
+    await page.evaluate(
+      () =>
+        (
+          window as Window & { __map?: { getLayer: (id: string) => { id: string } | undefined } }
+        ).__map?.getLayer('context-buildings')?.id,
+    ),
+  ).toBe('context-buildings');
+  await expect(page.getByTestId('gfa-max')).toHaveText('16200.00 m²');
+  await page.getByTestId('road-width').fill('6');
+  await expect(page.getByTestId('gfa-max')).toHaveText('9999.99 m²');
 });

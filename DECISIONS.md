@@ -232,7 +232,7 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Give the generator a front-aligned starting plate, a smaller tower plate where applicable, and separate ground and basement parking placements. Check the top parapet against the road and special-area heights, and measure the B6 threshold at the roof deck.
 - Model access as a straight strip with both end widths and the intervening clearance checked against the concept floor geometry. Verify the continuous front and side space independently from the incoming route. If the polygon or route is missing, report the affected condition as “not checked”.
 - Reason: use polygons can share a level and still add up, while straight strips and explicit footprints are measurable on a concept without surveyed circulation or structural details.
-- Basis: A for the layout and data representation, D-011, D-022, BLUEPRINT §6 and RESEARCH §4 row 3 for the measurement references. Made by Codex, pending owner review.
+- Basis: A for the layout and data representation, D-011, D-022, BLUEPRINT §6 and RESEARCH §4 row 3 for the measurement references. Owner-approved as written.
 - Revisit if: the design includes multiple connected route segments, a surveyed underside clearance, or a separate office lobby use.
 
 **D-037 · Connect the local MapLibre view to the worker and committed site layers.** (4 Dec 08:49, P6)
@@ -240,5 +240,12 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Prefer operating platform lines to compatible station nodes when a name or network does not conflict and the geometries are within 75 m. The match distance is for associating the static data. The legal station catchment remains Z8.
 - Preserve frontage tags while moving vertices and identify nearby data when drawing new edges. Missing surveyed ROW widths and through-road continuity are editable inputs. The worker returns a quick envelope before the full result and discards stale responses.
 - Reason: the map and calculator can be tested with local data, and a dragged boundary needs to keep the owner's existing road inputs.
-- Basis: A for the camera, station matching and edit behaviour, D-013, D-015 and BLUEPRINT §8. Made by Codex, pending owner review.
+- Basis: A for the camera, station matching and edit behaviour, D-013, D-015 and BLUEPRINT §8. Owner-approved as written.
 - Revisit if: surveyed frontages or station-platform relations are added, or the owner clears the OpenFreeMap terms check and selects a basemap that satisfies D-015.
+
+**D-038 · Use OpenFreeMap Liberty tiles with the committed local map as automatic fallback.** (4 Dec 09:00, P6)
+- The public instance permits website and commercial use without registration or an API key. Display OpenFreeMap, © OpenMapTiles and © OpenStreetMap contributors on the online map.
+- The owner approved this basemap as a narrow exception to D-015. Regulatory, site and calculation data continue to come from the repository. Browser tests intercept the provider requests and cover automatic fallback on a blocked tile or unavailable style. The app does not prefetch or download tile packs.
+- Reason: a contextual basemap adds labels and orientation. The committed map keeps the site usable when the public service is unavailable.
+- Basis: V, [OpenFreeMap Terms of Service](https://openfreemap.org/tos/) (updated 24 Nov 2026), [attribution and public instance policy](https://openfreemap.org/#attribution) and [Liberty integration guide](https://openfreemap.org/quick_start/). Owner-authorized conditional on those terms.
+- Revisit if: the terms, attribution, allowed assets or service availability change.
