@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: Claude (build session) · P3 · since 2026-12-04 07:46 IST
+LOCK: free
 ```
 
 Only one agent writes to the repo at a time.
@@ -18,7 +18,7 @@ Only one agent writes to the repo at a time.
 | P0 Scaffold and spikes | Fri 07:30–09:00 | done (07:11–07:20) | G0 green | 752bc78 | manifold-3d works in the worker; no fallback needed. D-027 |
 | P1 Sources and extraction | Fri 09:00–10:00 | done (07:21–07:27) | G1 green | 0727137 | 14 PDFs hash-verified; glyph repairs D-028 |
 | P2 Rules pack and compiler | Fri 10:00–12:30 | done (07:28–07:45) | G2 green | a904b9c | 36 rules, all quotes found; G2.4 GIS check skipped until P3. D-030–D-033 |
-| P3 Site data | Fri 12:30–14:30 | done (07:46–07:55) | G3 green | see log | 0.77 MB gzipped; default plot on Charoen Nakhon (30 m) |
+| P3 Site data | Fri 12:30–14:30 | done (07:46–07:55) | G3 green | e51275c | 0.77 MB gzipped; default plot on Charoen Nakhon (30 m) |
 | P4 Envelope engine | Fri 14:30–19:30 | not started | G4 | | |
 | P5 Designs and checker | Fri 19:30–23:30 | not started | G5 | | |
 | P6 Map, 3D and live loop | Sat 07:30–11:30 | not started | G6 | | |
@@ -30,7 +30,7 @@ Only one agent writes to the repo at a time.
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
 
-- 2026-12-04 07:55 IST · P3 · Claude (build session) · `scripts/site/` (http.ts: Overpass + BMA only, 1 req/s, cached in `.cache/site/`, generic UA, backoff when Overpass is busy; download.ts; geom.ts; build.ts) → `public/data/`: buildings (12,339; heights per D-016, `est` flag), roads (OSM, BMA ROW widths matched by name and ≤ 15 m; unmatched = null), water (Chao Phraya bank lines + small water polygons), stations (operating flag per D-013; MRT Purple Line stations tagged under construction are excluded), zones (BMA layer 1, Thai digits converted), special-areas (BMA ordinances clipped to the box and simplified 0.3 m; riverside strip + derived 0–3 / 3–15 / 15–45 m bands; Taksin 200 m / 300 m circles from the OSM monument node; retail/sign ordinances kept as notes without geometry, D-008), planned roads, ล.2/ล.3 lines, default-plot.json (40 × 50 m on Charoen Nakhon, picked from 116 candidates meeting D-017), ATTRIBUTION.json. Re-running the build gives byte-identical files. Core box: 2,696 buildings, tagged share 26.9 %. G2.4 (GIS cross-check) now runs and passes. · `G3 GREEN: vitest pass (1.9s)`; `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass` · commit: see the P3 hash line below · next: P4.
+- 2026-12-04 07:55 IST · P3 · Claude (build session) · `scripts/site/` (http.ts: Overpass + BMA only, 1 req/s, cached in `.cache/site/`, generic UA, backoff when Overpass is busy; download.ts; geom.ts; build.ts) → `public/data/`: buildings (12,339; heights per D-016, `est` flag), roads (OSM, BMA ROW widths matched by name and ≤ 15 m; unmatched = null), water (Chao Phraya bank lines + small water polygons), stations (operating flag per D-013; MRT Purple Line stations tagged under construction are excluded), zones (BMA layer 1, Thai digits converted), special-areas (BMA ordinances clipped to the box and simplified 0.3 m; riverside strip + derived 0–3 / 3–15 / 15–45 m bands; Taksin 200 m / 300 m circles from the OSM monument node; retail/sign ordinances kept as notes without geometry, D-008), planned roads, ล.2/ล.3 lines, default-plot.json (40 × 50 m on Charoen Nakhon, picked from 116 candidates meeting D-017), ATTRIBUTION.json. Re-running the build gives byte-identical files. Core box: 2,696 buildings, tagged share 26.9 %. G2.4 (GIS cross-check) now runs and passes. · `G3 GREEN: vitest pass (1.9s)`; `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass` · commit e51275c · next: P4 (handed to Codex).
 
 - 2026-12-04 07:45 IST · P2 · Claude (build session) · `rules/bkk-2013-am2026-y8.yaml`: Z1–Z12, B1–B17, SA1–SA4 (Taksin V; riverside provisional I; two warning-only areas), EIA1–EIA2, P1 parking module, plus legal-basis citations (S2, S3, S4, S8) and a not-applicable list (Reg 55 ข้อ 51 is for structures such as tanks and masts, not condos or offices; ข้อ 53/54 bonuses are for public buildings). Every quote is found by the quote check (whitespace ignored; page checked where given). `scripts/rules/compile.ts` (zod schema, quote check, deterministic output) → `src/rules/compiled.json` + generated `types.ts`; `src/rules/helpers.ts` (roadSetback, sideSetback, ringSetback, officeCap, openSpaceReq, parkingReq, parkingProvided, regimeAllowed, farBonusRain, …), with no legal numbers in code. User decisions: `yaml` npm package approved (D-030); D-031 (Chao Phraya = waterway ≥ 10 m → 6 m) and D-032 (openings assumed on all sides) accepted. D-033 extends the extraction repairs (S17 swapped sara aa/am; digits after upper vowels). · `G2 GREEN: vitest pass (1.4s)` (87 passed, 1 skipped = G2.4 until P3); `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass` · commit a904b9c · next: P3. Note for P3: G2.4 looks for a ย.8-18 feature in `public/data/zones.geojson` with properties `code`, `far`, `osr` (percent).
 
