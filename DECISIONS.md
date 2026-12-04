@@ -184,3 +184,13 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Reason: CLAUDE.md rule 8 limits downloads to named npm/pip packages; `npx playwright install` would fetch browser binaries. Edge is already on the user's Windows machine and is Chromium, so WebGL2 and workers behave like Chrome. `PW_CHANNEL=chrome` switches to the installed Chrome.
 - Basis: A (tooling).
 - Revisit if: the gates must run on a machine without Edge (CI). Then installing Playwright's Chromium needs the user's OK.
+
+**D-028 · Extracted Thai text is repaired, in documented and tested steps, before any quote check.** (4 Dec 07:26, P1)
+- What: several source PDFs encode Thai badly. (a) S1, S10 use Microsoft's Thai private-use glyph block (U+F700–F71A) for positional tone marks and vowels; mapped back to the standard characters. (b) S5–S9, S18 map the raised tone marks to control characters or ASCII, with a different code per PDF; per-source maps in `scripts/extract/extract.py`, inferred by `infer_repairs.py` (score each candidate mark against the clean texts S1, S17, S19) and checked by eye on sample words. Digits are replaced only between Thai letters, so real numbers are untouched. (c) Sara am written as nikhahit + sara aa is composed to ำ. (d) S3 and S17 drop ำ and leave a space ("การจ ากัด"); a Thai character + space + sara aa is repaired, since sara aa never starts a word.
+- Reason: without this, quotes typed in normal Thai (P2) would not be found, or would have to carry the PDFs' garbage into the UI.
+- Basis: I (the maps are inferred; G1 asserts the texts are clean and the repairs are reproducible).
+- Revisit if: a Thai reader finds a wrong character in a quote. Fix the map, re-extract, re-run G1 and G2.
+
+**D-029 · Python reads YAML with PyYAML, which was already installed in the user's Python (nothing downloaded).** (4 Dec 07:26, P1)
+- Reason: `sources/registry.yaml` is YAML (BLUEPRINT §10). PyYAML is not named in BLUEPRINT or PLAN, but it was present, so rule 8 (downloads) is not engaged. PyMuPDF was also already installed; only pytest (named in PLAN) was installed.
+- Basis: A (tooling).

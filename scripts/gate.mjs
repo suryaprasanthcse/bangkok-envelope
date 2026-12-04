@@ -8,9 +8,9 @@ if (!n) {
   console.error('usage: node scripts/gate.mjs <n>');
   process.exit(2);
 }
-const run = (label, cmd, args) => {
+const run = (label, cmd, args, env = {}) => {
   const t0 = Date.now();
-  const r = spawnSync([cmd, ...args].join(' '), { stdio: 'inherit', shell: true });
+  const r = spawnSync([cmd, ...args].join(' '), { stdio: 'inherit', shell: true, env: { ...process.env, ...env } });
   const ok = r.status === 0;
   return { label, ok, s: ((Date.now() - t0) / 1000).toFixed(1) };
 };
@@ -21,7 +21,8 @@ if (existsSync(unitDir)) {
   const files = readdirSync(unitDir);
   if (files.some((f) => f.endsWith('.test.ts'))) steps.push(['vitest', 'npx', ['vitest', 'run', unitDir]]);
   if (files.some((f) => f.endsWith('.py')))
-    steps.push(['pytest', 'python', ['-I', '-m', 'pytest', '-q', unitDir]]);
+    // Plugin autoload off: unrelated globally installed pytest plugins must not affect the gate.
+    steps.push(['pytest', 'python', ['-I', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', unitDir], { PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1' }]);
 }
 if (existsSync(`e2e/gate${n}`)) steps.push(['playwright', 'npx', ['playwright', 'test', `e2e/gate${n}`]]);
 if (steps.length === 0) {
@@ -30,8 +31,8 @@ if (steps.length === 0) {
 }
 
 const results = [];
-for (const [label, cmd, args] of steps) {
-  const r = run(label, cmd, args);
+for (const [label, cmd, args, env] of steps) {
+  const r = run(label, cmd, args, env);
   results.push(r);
   if (!r.ok) break;
 }

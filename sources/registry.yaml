@@ -1,0 +1,174 @@
+# Source registry (BLUEPRINT §10, stage S0). One entry per source in RESEARCH §10.
+# kind: pdf (downloaded by scripts/extract/fetch.py and hash-checked) | service (live GIS/API, build time only) | page (web page, cited only)
+# read: text (PyMuPDF → sources/text/<id>.txt) | image (hand-typed excerpt from page images, image-read: true) | none
+# sha256Prefix comes from RESEARCH §10 (the planning session's download). sha256 is the full hash, recorded when
+# fetch.py first downloaded a file whose hash matched the prefix. All accessed 4 Dec 2026.
+sources:
+  - id: S1
+    titleTh: กฎกระทรวงให้ใช้บังคับผังเมืองรวมกรุงเทพมหานคร พ.ศ. 2556
+    titleEn: Bangkok Comprehensive Plan 2013 (Royal Gazette Vol. 130, Part 41 Kor, 16 May 2013)
+    url: http://download.asa.or.th/03media/04law/cpa/mr56-bma-full.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 90210c6508848f4d
+    sha256: 90210c6508848f4d9d5716e7da7e3a6be976824092e63918a1954308d0b74fcb
+  - id: S2
+    titleTh: ข้อบัญญัติกรุงเทพมหานคร เรื่อง ให้ใช้บังคับผังเมืองรวมกรุงเทพมหานคร พ.ศ. 2569
+    titleEn: 2026 amendment to the Bangkok Comprehensive Plan (Royal Gazette Vol. 143, Special Part 66 Ngor, 13 Mar 2026)
+    url: https://download.asa.or.th/03media/04law/cpa/bb69-bma.pdf
+    kind: pdf
+    read: image
+    imagePages: [1, 5]
+    sha256Prefix: 843e7c901bd61fb9
+    sha256: 843e7c901bd61fb9c4123c7331e7926fac2297485898de8abab1b0abc8c23c1c
+  - id: S3
+    titleTh: พระราชบัญญัติการผังเมือง พ.ศ. 2562
+    titleEn: Town Planning Act 2019 (Royal Gazette Vol. 136, Part 71 Kor, 29 May 2019)
+    url: http://download.asa.or.th/03media/04law/cpa/cpa62.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 10d509630f7a9d53
+    sha256: 10d509630f7a9d53033ab54a48deec72dff1de7fe11c4baa65a030deaaed2594
+  - id: S4
+    titleTh: พระราชบัญญัติการผังเมือง (ฉบับที่ 4) พ.ศ. 2558
+    titleEn: Town Planning Act No. 4, 2015 (Royal Gazette Vol. 132, Part 86 Kor, 8 Sep 2015)
+    url: https://reic.or.th/Upload/58_33965_1540186042_47552.PDF
+    kind: pdf
+    read: text
+    sha256Prefix: 6ad7dc83a8704244
+    sha256: 6ad7dc83a87042447f1d0766752fa3750ab711b076f5fa6e1c96b7602fcd1f19
+  - id: S5
+    titleTh: กฎกระทรวง ฉบับที่ 55 (พ.ศ. 2543)
+    titleEn: Ministerial Regulation 55 (2000), consolidated to Reg 68 (2020)
+    url: http://download.asa.or.th/03media/04law/cba/mr/mr43-55-upd68(bm).pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 0ad89f2d5527339b
+    sha256: 0ad89f2d5527339bd911ef67d16a68c88270ccec3f5810ff9cea524c467f8ddb
+  - id: S6
+    titleTh: กฎกระทรวง ฉบับที่ 33 (พ.ศ. 2535)
+    titleEn: Ministerial Regulation 33 (1992), high-rise and extra-large buildings, consolidated with Regs 42, 50, 64
+    url: http://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 2eba308ef7a92b74
+    sha256: 2eba308ef7a92b745eb2c753ccdfb2ed32b2083f27da027786454cb103c7d47b
+  - id: S7
+    titleTh: ข้อบัญญัติกรุงเทพมหานคร เรื่อง ควบคุมอาคาร พ.ศ. 2544
+    titleEn: Bangkok Building Control Ordinance 2001
+    url: http://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 00c093149488d5c3
+    sha256: 00c093149488d5c36e9c772a3d22342d20f7caa2af9aa4a44505c4007cb46df5
+  - id: S8
+    titleTh: พระราชบัญญัติควบคุมอาคาร พ.ศ. 2522
+    titleEn: Building Control Act 1979, consolidated
+    url: http://download.asa.or.th/03media/04law/cba/cba22-upd60.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 38282dd04585926c
+    sha256: 38282dd04585926cddea453068dd9a0ff5c97fbd823deefec8130c4120f90946
+  - id: S9
+    titleTh: กฎกระทรวง ฉบับที่ 7 (พ.ศ. 2517)
+    titleEn: Ministerial Regulation 7 (1974), parking, consolidated with Regs 41, 64
+    url: http://download.asa.or.th/03media/04law/cba/mr/mr17-07-upd64.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: c5e75bb9a58f7533
+    sha256: c5e75bb9a58f7533631891da9351a7341dc0ed36a3978d7bd6c9a8695160955a
+  - id: S10
+    titleTh: ตารางสรุปข้อกำหนดการใช้ประโยชน์ที่ดินตามผังเมืองรวมกรุงเทพมหานคร 2556
+    titleEn: ASA/ISA land-use summary table (secondary; cross-check only)
+    url: http://download.asa.or.th/03media/04law/cpa/BMA_LandUse_2556.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 114f50634fe9b10f
+    sha256: 114f50634fe9b10fa7843f047addfb067cd2cdb199a2c542519f29e2a273aefb
+  - id: S11a
+    titleTh: ระบบสารสนเทศภูมิศาสตร์ สำนักผังเมือง กทม. (ผังเมืองรวม 2556)
+    titleEn: BMA City Planning GIS, 2013 plan layers (1 land use, 2 special ordinances, 4/5 planned roads, 8 open space)
+    url: https://cpudgiapp.bangkok.go.th/arcgis/rest/services/GI_Platform/BMAGI_Planing/MapServer
+    kind: service
+    read: none
+  - id: S11c
+    titleTh: ร่างผังเมืองรวมกรุงเทพมหานคร (ปรับปรุงครั้งที่ 4)
+    titleEn: BMA GIS, draft 4th revision, 90-day version (not in force)
+    url: https://cpudgiapp.bangkok.go.th/arcgis/rest/services/Plan4BKK
+    kind: service
+    read: none
+  - id: S11d
+    titleTh: ถนนในความรับผิดชอบ กทม. (ขนาดเขตทาง)
+    titleEn: BMA GIS, roads with right-of-way width
+    url: https://cpudgiapp.bangkok.go.th/arcgis/rest/services/ROAD/ROAD_BMA/FeatureServer
+    kind: service
+    read: none
+  - id: S12
+    titleTh: PLAN4BANGKOK
+    titleEn: BMA consultant site for the 4th revision (90-day posting 10 Aug–9 Nov 2026)
+    url: https://plan4bangkok.com/process/
+    kind: page
+    read: none
+  - id: S13
+    titleTh: Bangkok Post
+    titleEn: Bangkok Post, "Bangkok rolls out first city plan since 2013", 16 May 2026
+    url: https://www.bangkokpost.com/thailand/general/3255824/bangkok-rolls-out-first-city-plan-since-2013
+    kind: page
+    read: none
+  - id: S14
+    titleTh: Wikipedia
+    titleEn: Wikipedia, "Bangkok Comprehensive Plan" (status only)
+    url: https://en.wikipedia.org/wiki/Bangkok_Comprehensive_Plan
+    kind: page
+    read: none
+  - id: S15
+    titleTh: OpenStreetMap (Overpass API)
+    titleEn: OpenStreetMap via the Overpass API (ODbL); buildings, roads, water, stations
+    url: https://overpass-api.de/api/interpreter
+    kind: service
+    read: none
+  - id: S16
+    titleTh: กฎกระทรวง ฉบับที่ 41 (พ.ศ. 2537)
+    titleEn: Ministerial Regulation 41 (1994), parking space sizes, clear height, car lifts (no text layer)
+    url: http://download.asa.or.th/03media/04law/cba/mr37-41.pdf
+    kind: pdf
+    read: image
+    imagePages: [1]
+    sha256Prefix: 97b6ab57888457f4
+    sha256: 97b6ab57888457f44a53d9d517d97ed8f9333a7d2eface09a4754eefe2cdde36
+  - id: S17
+    titleTh: กฎกระทรวงกำหนดบริเวณห้ามก่อสร้างหรือดัดแปลงอาคารบางชนิดหรือบางประเภท ในพื้นที่บางส่วนในท้องที่แขวงหิรัญรูจี แขวงบางยี่เรือ เขตธนบุรี และแขวงสมเด็จเจ้าพระยา แขวงคลองต้นไทร เขตคลองสาน พ.ศ. 2563
+    titleEn: King Taksin Monument height control (Royal Gazette Vol. 137, Part 41 Kor, 9 Jun 2020)
+    url: http://download.asa.or.th/03media/04law/cba/mr/mr63-66i.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: b5662b74f0feca15
+    sha256: b5662b74f0feca15e41741915a00b790b78f53144d3a2aa2b45d32d4c4d8bc53
+  - id: S18
+    titleTh: ประเภทและขนาดของโครงการ ... ที่ต้องจัดทำรายงานการประเมินผลกระทบสิ่งแวดล้อม (บางส่วน)
+    titleEn: ASA EIA thresholds summary, 16 Jan 2024 (secondary)
+    url: https://download.asa.or.th/03media/04law/eqa/eia-sum.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: 61e85894bcab7545
+    sha256: 61e85894bcab7545098f35a97df6554b021113ebb37729748ea0d320287d6c8a
+  - id: S19
+    titleTh: สำนักงานนโยบายและแผนทรัพยากรธรรมชาติและสิ่งแวดล้อม (สผ.) เอกสารรับฟังความคิดเห็น
+    titleEn: ONEP consultation paper on a draft amendment to the MONRE EIA notification of 20 Dec 2023 (quotes item 27)
+    url: https://www.onep.go.th/wp-content/uploads/2025/01/09075725680124.pdf
+    kind: pdf
+    read: text
+    sha256Prefix: b43c25b992409025
+    sha256: b43c25b992409025ac855c19a7d9255224b59ae03ad39f6bb430b5f72596c27c
+  - id: S20
+    titleTh: Landthaimart
+    titleEn: Landthaimart article quoting the BKK riverside ordinance's 3 / 15 / 45 m bands (secondary)
+    url: https://landthaimart.com/articles/buy-land/
+    kind: page
+    read: none
+  - id: S21
+    titleTh: ระบบสารสนเทศภูมิศาสตร์ สำนักผังเมือง กทม. ชั้นข้อมูลข้อบัญญัติพิเศษ
+    titleEn: BMA GIS layer 2, full attributes of the riverside ordinance
+    url: https://cpudgiapp.bangkok.go.th/arcgis/rest/services/GI_Platform/BMAGI_Planing/MapServer/2
+    kind: service
+    read: none

@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "gate:0": "node scripts/gate.mjs 0",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "gate:1": "node scripts/gate.mjs 1"
   },
   "dependencies": {
     "manifold-3d": "^3.5.5",
