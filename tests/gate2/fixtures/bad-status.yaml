@@ -1,0 +1,27 @@
+# Deliberately broken pack: status I without a decision.
+pack:
+  id: bad
+  title: "bad"
+  version: "0"
+  zone: "ย.8"
+  demoSubArea: "ย.8-18"
+  buildingTypes: [condo]
+  legalBasis:
+    - source: S3
+      clause: "มาตรา 111"
+      quoteTh: "บรรดากฎกระทรวงให้ใช้บังคับผังเมืองรวมที่ยังมีผลใช้บังคับอยู่"
+      glossEn: "ok"
+  notApplicable: []
+rules:
+  - id: Z3
+    title: "inferred without a decision"
+    status: I
+    model: check
+    appliesTo: [condo]
+    appliesWhen: "x"
+    params: {}
+    citations:
+      - source: S1
+        clause: "ข้อ 37"
+        quoteTh: "ให้วัดระยะจากแนวเขตชานชาลาสถานีรถไฟฟ้าขนส่งมวลชน"
+        glossEn: "x"

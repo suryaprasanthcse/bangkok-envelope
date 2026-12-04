@@ -17,7 +17,7 @@ Only one agent writes to the repo at a time.
 | Planning | Fri 05:56–07:30 | done | n/a | 3a20466 | RESEARCH, DECISIONS, BLUEPRINT, PLAN, PROGRESS, CLAUDE, AGENTS |
 | P0 Scaffold and spikes | Fri 07:30–09:00 | done (07:11–07:20) | G0 green | 752bc78 | manifold-3d works in the worker; no fallback needed. D-027 |
 | P1 Sources and extraction | Fri 09:00–10:00 | done (07:21–07:27) | G1 green | 0727137 | 14 PDFs hash-verified; glyph repairs D-028 |
-| P2 Rules pack and compiler | Fri 10:00–12:30 | not started | G2 | | |
+| P2 Rules pack and compiler | Fri 10:00–12:30 | done (07:28–07:47) | G2 green | see log | 36 rules, all quotes found; G2.4 GIS check skipped until P3. D-030–D-033 |
 | P3 Site data | Fri 12:30–14:30 | not started | G3 | | |
 | P4 Envelope engine | Fri 14:30–19:30 | not started | G4 | | |
 | P5 Designs and checker | Fri 19:30–23:30 | not started | G5 | | |
@@ -29,6 +29,8 @@ Only one agent writes to the repo at a time.
 ## Log (newest first)
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
+
+- 2026-12-04 07:47 IST · P2 · Claude (build session) · `rules/bkk-2013-am2026-y8.yaml`: Z1–Z12, B1–B17, SA1–SA4 (Taksin V; riverside provisional I; two warning-only areas), EIA1–EIA2, P1 parking module, plus legal-basis citations (S2, S3, S4, S8) and a not-applicable list (Reg 55 ข้อ 51 is for structures such as tanks and masts, not condos or offices; ข้อ 53/54 bonuses are for public buildings). Every quote is found by the quote check (whitespace ignored; page checked where given). `scripts/rules/compile.ts` (zod schema, quote check, deterministic output) → `src/rules/compiled.json` + generated `types.ts`; `src/rules/helpers.ts` (roadSetback, sideSetback, ringSetback, officeCap, openSpaceReq, parkingReq, parkingProvided, regimeAllowed, farBonusRain, …), with no legal numbers in code. User decisions: `yaml` npm package approved (D-030); D-031 (Chao Phraya = waterway ≥ 10 m → 6 m) and D-032 (openings assumed on all sides) accepted. D-033 extends the extraction repairs (S17 swapped sara aa/am; digits after upper vowels). · `G2 GREEN: vitest pass (1.4s)` (87 passed, 1 skipped = G2.4 until P3); `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass` · commit: see the P2 hash line below · next: P3. Note for P3: G2.4 looks for a ย.8-18 feature in `public/data/zones.geojson` with properties `code`, `far`, `osr` (percent).
 
 - 2026-12-04 07:27 IST · P1 · Claude (build session) · `sources/registry.yaml` with all 23 entries (S1–S10, S11a/c/d, S12–S21). `fetch.py` downloaded the 14 PDFs (1 req/s, generic UA) to the git-ignored cache; every SHA-256 matched its RESEARCH §10 prefix and the full hashes are now in the registry. `extract.py` (PyMuPDF) wrote `sources/text/*.txt` for S1, S3–S10, S17–S19 with `[[P<n>]]` markers, Arabic digits and normalised whitespace, plus glyph repairs (D-028: private-use block, per-PDF tone-mark codes, sara am). Hand-typed `image-read: true` excerpts for S2 pp. 1 and 5 and S16 p. 1 (S16's text layer is font garbage, as RESEARCH says). New decisions D-028, D-029. · `G1 GREEN: pytest pass (1.8s)` (98 tests); `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass` · commit 0727137 · next: P2.
 

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 
 from extract import (  # noqa: E402
+    repair_swapped_aa_am,
     compose_sara_am,
     extract_pdf,
     repair_dropped_am,
@@ -96,6 +97,8 @@ def test_text_is_clean(sid):
     assert not re.search("[-]", t), "private-use glyphs left"
     assert "ํา" not in t, "split sara am left"
     assert not re.search("[ก-ฮ่-๋] า", t), "dropped sara am left"
+    # Normal Thai has several sara aa for each sara am; S17's font once had it the other way round.
+    assert t.count("า") >= 3 * t.count("ำ"), "sara aa / sara am ratio looks swapped"
 
 
 @pytest.mark.parametrize("sid", TEXT_IDS + ["S10", "S18"])
@@ -137,6 +140,13 @@ def test_s7_clause_52_has_open_space_shares():
     assert "10 ใน 100" in c  # other, A4 (office)
 
 
+def test_s17_taksin_caps_read_correctly():
+    t = text("S17")
+    assert "ภายในบริเวณที่ 1 ห้ามก่อสร้างอาคารที่มีความสูงเกิน 17 เมตร" in t
+    assert "ภายในบริเวณที่ 2 ห้ามก่อสร้างอาคารที่มีความสูงเกิน 27 เมตร" in t
+    assert "อาศัยอำนาจตามความใน" in t
+
+
 def test_s16_bay_and_clear_height():
     t = text("S16")
     assert "ความกว้างไม่น้อยกว่า 2.40 เมตร และความยาวไม่น้อยกว่า 5.00 เมตร" in t
@@ -155,10 +165,15 @@ def test_compose_sara_am_orders():
 def test_repair_glyphs_maps_per_source_and_spares_numbers():
     assert repair_glyphs("ที\x07ว่าง", "S7") == "ที่ว่าง"
     assert repair_glyphs("พื>นที\x07", "S7") == "พื้นที่"
-    assert repair_glyphs("ข้อ 4 ที4", "S6") == "ข้อ 4 ที4"  # a digit needs a Thai letter after it
+    assert repair_glyphs("ข้อ 4 ข้อ 34", "S6") == "ข้อ 4 ข้อ 34"  # real numbers untouched
+    assert repair_glyphs("ที4 ปราศจาก", "S6") == "ที่ ปราศจาก"  # after an upper vowel
     assert repair_glyphs("ที4ตั้ง", "S6") == "ที่ตั้ง"
     assert repair_glyphs("เมตร/ชั่วโมง", "S6") == "เมตร/ชั่วโมง"  # "/" is genuine in S6
     assert repair_glyphs("ทีดิน", "S10") == "ที่ดิน"
+
+
+def test_repair_swapped_aa_am():
+    assert repair_swapped_aa_am("อ ำนำจตำมควำมใน") == "อำนาจตามความใน"
 
 
 def test_repair_dropped_am():

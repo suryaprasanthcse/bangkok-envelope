@@ -194,3 +194,23 @@ One entry per call made where the brief or the law left room. The brief says no 
 **D-029 · Python reads YAML with PyYAML, which was already installed in the user's Python (nothing downloaded).** (4 Dec 07:26, P1)
 - Reason: `sources/registry.yaml` is YAML (BLUEPRINT §10). PyYAML is not named in BLUEPRINT or PLAN, but it was present, so rule 8 (downloads) is not engaged. PyMuPDF was also already installed; only pytest (named in PLAN) was installed.
 - Basis: A (tooling).
+
+**D-030 · The rules compiler parses YAML with the `yaml` npm package (eemeli/yaml, ISC, no dependencies).** (4 Dec 07:31, P2)
+- Reason: `scripts/rules/compile.ts` reads `rules/*.yaml` in Node (BLUEPRINT §10). The package is not named in BLUEPRINT or PLAN, so the user was asked and approved it (rule 8).
+- Basis: A (tooling; user-approved).
+
+**D-031 · The Chao Phraya is a public waterway ≥ 10 m wide for Reg 55 ข้อ 42: a 6 m water setback, not the 12 m for lakes and sea.** (4 Dec 07:31, P2)
+- Reason: ข้อ 42 gives 12 m only for large bodies of water such as lakes and the sea; the Chao Phraya is a river far wider than 10 m. The ล.3 strip (Z9) is also 6 m there, so E1 removes 6 m either way (fixture A8).
+- Basis: I. Proposed by the build session; accepted by the user.
+- Revisit if: a BMA permit or a Thai reader treats the Chao Phraya as a "large water body".
+
+**D-032 · The envelope assumes walls with openings on every side facing private land (Reg 55 ข้อ 50, BKK ข้อ 54).** (4 Dec 07:31, P2)
+- So side and rear distances are 2 m up to 9 m and 3 m from 9 to 23 m (6 m for high-rise, B7). The blank-wall relaxation (0.5 m, or on the boundary up to 15 m with the neighbour's written consent) is not modelled and is listed as such.
+- Reason: a feasibility envelope must not depend on facade details nobody has designed yet; this is the conservative choice.
+- Basis: A. Proposed by the build session; accepted by the user.
+- Revisit if: a user wants a blank-wall option (a per-edge toggle and a new fixture).
+
+**D-033 · Two more extraction repairs, found while quoting in P2 (extends D-028).** (4 Dec 07:45, P2)
+- (a) S17 (Taksin rule): its body font encodes every sara aa as sara am and the real sara am as a space + sara am ("อ ำนำจ" is อำนาจ). Repaired for S17 only; G1 now checks that every text has at least 3 sara aa per sara am, and that S17's 17 m / 27 m clauses read correctly.
+- (b) A digit stand-in for a tone mark is also repaired when it sits right after an upper vowel (ั ิ ี ึ ื ็), e.g. S6 "ที4 ปราศจาก" → "ที่ ปราศจาก". No real number follows an upper vowel directly.
+- Basis: I (G1 asserts the result). Revisit if: as D-028.

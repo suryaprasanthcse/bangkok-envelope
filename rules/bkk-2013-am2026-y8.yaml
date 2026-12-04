@@ -1,0 +1,786 @@
+# Rules pack: Bangkok Comprehensive Plan 2013 as amended 13 Mar 2026, zone ย.8 (D-001, D-002, D-024).
+#
+# This file is the only place legal logic lives (CLAUDE.md rule 6). Every rule has a status (V verified, I inferred,
+# A assumed; RESEARCH.md legend), a decision ID when the status is I or A, and at least one citation. A citation to a
+# source with a text file (sources/text/<id>.txt) must carry a Thai quote that the quote check finds there
+# (whitespace ignored). `page` is optional; when given, the quote must occur on that PDF page. The compiler
+# (scripts/rules/compile.ts) records the page where each quote was found.
+#
+# model: how the tool uses a rule. envelope = a geometric step; limit = a number in the limits panel; check = a
+# checklist line; info = an information flag; warning = a warning only; note = shown as a note, not modelled.
+# Units: metres, square metres, cubic metres; shares are fractions (0.05 = 5 %).
+
+pack:
+  id: bkk-2013-am2026-y8
+  title: "Bangkok Comprehensive Plan 2013 (as amended 13 Mar 2026), zone ย.8, condo and office"
+  version: 2026-12-04.1
+  zone: ย.8
+  demoSubArea: ย.8-18
+  buildingTypes: [condo, office]
+  legalBasis:
+    - source: S2
+      clause: "ข้อ 1–2 (2026 amendment, in force the day after publication)"
+      quoteTh: "ข้อบัญญัติกรุงเทพมหานครนี้ให้ใช้บังคับตั้งแต่วันถัดจากวันประกาศในราชกิจจานุเบกษาเป็นต้นไป"
+      glossEn: "The 2026 amendment takes effect the day after its publication in the Royal Gazette (13 Mar 2026)."
+    - source: S3
+      clause: "มาตรา 111"
+      quoteTh: "บรรดากฎกระทรวงให้ใช้บังคับผังเมืองรวมที่ยังมีผลใช้บังคับอยู่ในวันก่อนวันที่ พระราชบัญญัตินี้ใช้บังคับ ให้มีผลใช้บังคับได้ต่อไปจนกว่าจะมีประกาศกระทรวงมหาดไทยหรือ ข้อบัญญัติท้องถิ่นให้ใช้บังคับผังเมืองรวมใช้บังคับในพื้นที่เดียวกัน"
+      glossEn: "Plan regulations in force before the 2019 Act stay in force until a new plan for the same area is issued."
+    - source: S4
+      clause: "มาตรา 14"
+      quoteTh: "บรรดากฎกระทรวงให้ใช้บังคับผังเมืองรวมที่ใช้บังคับอยู่ในวันก่อนวันที่ พระราชบัญญัตินี้ใช้บังคับ ให้คงใช้บังคับต่อไปได้"
+      glossEn: "Plan regulations in force before the 2015 amendment continue in force."
+    - source: S8
+      clause: "มาตรา 10"
+      quoteTh: "ในกรณีที่ได้มีการออกกฎกระทรวงกำหนดเรื่องใดตามมาตรา 8 แล้ว ให้ราชการส่วนท้องถิ่นมีอำนาจ ออกข้อบัญญัติท้องถิ่นในเรื่องนั้นได้"
+      glossEn: "Where a ministerial regulation covers a matter, the local authority may still issue an ordinance on it (basis for applying the stricter of the two, D-003)."
+  notApplicable:
+    - id: NA1
+      title: "Reg 55 ข้อ 51 (1/8 of height from every boundary) covers tanks, broadcast structures and other structures that are buildings, not condos or offices"
+      source: S5
+      clause: "ข้อ 51"
+      quoteTh: "อาคารดังต่อไปนี้ ต้องมีระยะห่างจากเขตที่ดินทุกด้านไม่น้อยกว่า 1 ใน 8 ส่วนของความสูงของอาคารนั้น"
+      glossEn: "Listed structures (tanks, masts, other structures ≥ 10 m) keep 1/8 of their height (3–6 m) from every boundary."
+    - id: NA2
+      title: "FAR bonuses ข้อ 53 and ข้อ 54 apply only to public buildings (อาคารสาธารณะ), which condos and offices are not"
+      source: S1
+      clause: "ข้อ 54"
+      quoteTh: "การใช้ประโยชน์ที่ดินประเภทอาคารสาธารณะตามกฎหมายว่าด้วยการควบคุมอาคาร ที่ตั้งอยู่ภายในระยะ 500 เมตร จากบริเวณโดยรอบสถานีรถไฟฟ้าขนส่งมวลชน"
+      glossEn: "The public-parking bonus is for public buildings within 500 m of listed stations."
+
+rules:
+  # ---------------------------------------------------------------- zoning (2013 plan, clause 15 and general clauses)
+  - id: Z1
+    title: "Floor area ratio ≤ 6 : 1"
+    status: V
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "Always in ย.8. Total floor area of all floors of all buildings ÷ plot area."
+    params: { far: 6 }
+    citations:
+      - source: S1
+        clause: "ข้อ 15 วรรคสาม (1)"
+        page: 32
+        quoteTh: "มีอัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดินไม่เกิน 6 : 1"
+        glossEn: "The ratio of total floor area to plot area must not exceed 6 : 1."
+      - source: S1
+        clause: "ข้อ 4 (definition)"
+        quoteTh: "อัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดิน” หมายความว่า อัตราส่วนพื้นที่อาคารรวมทุกชั้น ของอาคารทุกหลังต่อพื้นที่ดินที่ใช้เป็นที่ตั้งอาคาร"
+        glossEn: "FAR means the floor area of all floors of all buildings over the plot area."
+
+  - id: Z2
+    title: "Open space ≥ 5 % of total floor area; ≥ 50 % of it permeable planting"
+    status: V
+    decision: D-004
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "Always in ย.8. Open space is open-to-sky ground. Never below the building-control minimum (B10)."
+    params: { osr: 0.05, permeableShare: 0.5 }
+    citations:
+      - source: S1
+        clause: "ข้อ 15 วรรคสาม (2)"
+        page: 32
+        quoteTh: "มีอัตราส่วนของที่ว่างต่อพื้นที่อาคารรวมไม่น้อยกว่าร้อยละห้า แต่อัตราส่วนของที่ว่าง ต้องไม่ต่ำกว่าเกณฑ์ขั้นต่ำของที่ว่างอันปราศจากสิ่งปกคลุมตามกฎหมายว่าด้วยการควบคุมอาคาร"
+        glossEn: "Open space ≥ 5 % of total floor area, and not below the building-control minimum of uncovered open space."
+      - source: S1
+        clause: "ข้อ 15 วรรคสาม (2)"
+        page: 32
+        quoteTh: "ให้มีพื้นที่น้ำซึมผ่านได้เพื่อปลูกต้นไม้ไม่น้อยกว่าร้อยละห้าสิบของพื้นที่ว่าง"
+        glossEn: "At least 50 % of the open space must be permeable ground for planting."
+
+  - id: Z3
+    title: "Condo is not on ย.8's list of banned uses"
+    status: V
+    model: check
+    appliesTo: [condo]
+    appliesWhen: "Always. The list of banned uses in clause 15 is closed and does not name อาคารอยู่อาศัยรวม."
+    params: { condoAllowed: true }
+    citations:
+      - source: S1
+        clause: "ข้อ 15 วรรคสอง"
+        page: 30
+        quoteTh: "ที่ดินประเภทนี้ ห้ามใช้ประโยชน์ที่ดินเพื่อกิจการตามที่กำหนด ดังต่อไปนี้"
+        glossEn: "Land in this zone must not be used for the activities listed below (a closed list)."
+
+  - id: Z4
+    title: "Office tiers by operating area and road width; > 10,000 m² banned"
+    status: V
+    decision: D-012
+    model: limit
+    appliesTo: [office]
+    appliesWhen: "Office. Operating area = the office's total floor area including its parking (D-012). Each tier is also allowed within the station radius (Z8)."
+    params:
+      tiers:
+        - { maxArea: 1000, minRow: 0 }
+        - { maxArea: 2000, minRow: 12 }
+        - { maxArea: 5000, minRow: 16 }
+        - { maxArea: 10000, minRow: 30 }
+      bannedAbove: 10000
+      stationRadius: 500
+    citations:
+      - source: S1
+        clause: "ข้อ 15 วรรคสอง (12)"
+        page: 31
+        quoteTh: "(12) สำนักงานที่มีพื้นที่ประกอบการเกิน 1,000 ตารางเมตร เว้นแต่"
+        glossEn: "Offices over 1,000 m² of operating area are banned, except:"
+      - source: S1
+        clause: "ข้อ 15 วรรคสอง (12)(ก)"
+        page: 31
+        quoteTh: "(ก) สำนักงานที่มีพื้นที่ประกอบการเกิน 1,000 ตารางเมตร แต่ไม่เกิน 2,000 ตารางเมตร ที่ตั้งอยู่ริมถนนสาธารณะที่มีขนาดเขตทางไม่น้อยกว่า 12 เมตร หรือตั้งอยู่ภายในระยะ 500 เมตร จากบริเวณโดยรอบสถานีรถไฟฟ้าขนส่งมวลชน"
+        glossEn: "1,000–2,000 m² on a public road with ROW ≥ 12 m, or within 500 m of a mass-transit station."
+      - source: S1
+        clause: "ข้อ 15 วรรคสอง (12)(ข)"
+        page: 31
+        quoteTh: "(ข) สำนักงานที่มีพื้นที่ประกอบการเกิน 2,000 ตารางเมตร แต่ไม่เกิน 5,000 ตารางเมตร ที่ตั้งอยู่ริมถนนสาธารณะที่มีขนาดเขตทางไม่น้อยกว่า 16 เมตร"
+        glossEn: "2,000–5,000 m² on a public road with ROW ≥ 16 m (or near a station)."
+      - source: S1
+        clause: "ข้อ 15 วรรคสอง (12)(ค)"
+        page: 31
+        quoteTh: "(ค) สำนักงานที่มีพื้นที่ประกอบการเกิน 5,000 ตารางเมตร แต่ไม่เกิน 10,000 ตารางเมตร ที่ตั้งอยู่ริมถนนสาธารณะที่มีขนาดเขตทางไม่น้อยกว่า 30 เมตร"
+        glossEn: "5,000–10,000 m² on a public road with ROW ≥ 30 m (or near a station). Nothing allows more."
+
+  - id: Z5
+    title: "Hotel over 50 rooms needs ROW ≥ 16 m or a station within 500 m (stretch goal)"
+    status: V
+    model: note
+    appliesTo: [hotel]
+    appliesWhen: "Hotel only (not built; PLAN stretch goal S1)."
+    params: { maxRoomsWithoutAccess: 50, minRow: 16, stationRadius: 500 }
+    citations:
+      - source: S1
+        clause: "ข้อ 15 วรรคสอง (8)"
+        page: 30
+        quoteTh: "(8) โรงแรมตามกฎหมายว่าด้วยโรงแรมที่มีจำนวนห้องพักเกิน 50 ห้อง เว้นแต่ที่ตั้งอยู่ ริมถนนสาธารณะที่มีขนาดเขตทางไม่น้อยกว่า 16 เมตร"
+        glossEn: "Hotels with more than 50 rooms are banned unless on a road with ROW ≥ 16 m (or near a station)."
+
+  - id: Z6
+    title: "Commerce over 5,000 m² needs ROW ≥ 16 m (≤ 10,000 m²) or ≥ 30 m (above), or a station within 500 m"
+    status: V
+    model: note
+    appliesTo: [condo, office]
+    appliesWhen: "Only for a retail podium, which the designs do not include."
+    params:
+      tiers:
+        - { maxArea: 5000, minRow: 0 }
+        - { maxArea: 10000, minRow: 16 }
+        - { maxArea: null, minRow: 30 }
+      stationRadius: 500
+    citations:
+      - source: S1
+        clause: "ข้อ 15 วรรคสอง (11)"
+        page: 31
+        quoteTh: "(ข) การประกอบพาณิชยกรรมที่มีพื้นที่ประกอบการเกิน 10,000 ตารางเมตร ที่ตั้ง อยู่ริมถนนสาธารณะที่มีขนาดเขตทางไม่น้อยกว่า 30 เมตร"
+        glossEn: "Commerce over 10,000 m² needs a road with ROW ≥ 30 m (or a station)."
+
+  - id: Z7
+    title: "What \"on a public road with ROW ≥ X m\" means (frontage, continuity, distance)"
+    status: I
+    decision: D-014
+    model: check
+    appliesTo: [condo, office]
+    appliesWhen: "Whenever a rule asks for a road of a given width (Z4, Z5, Z6). Frontage is checked automatically; continuity is a user checkbox; the distance part passes when the plot fronts the road."
+    params:
+      byRow:
+        - { row: 10, minFrontage: 12, connectRow: 8, maxDistance: 200 }
+        - { row: 12, minFrontage: 12, connectRow: 8, maxDistance: 200 }
+        - { row: 16, minFrontage: 16, connectRow: 12, maxDistance: 300 }
+        - { row: 30, minFrontage: 30, connectRow: 16, maxDistance: 500 }
+    citations:
+      - source: S1
+        clause: "ข้อ 36 (2)"
+        page: 73
+        quoteTh: "(2) ถนนสาธารณะที่มีขนาดเขตทางไม่น้อยกว่า 12 เมตร การใช้ประโยชน์ที่ดินต้องเป็น กรณีที่ตั้งอยู่บนที่ดินแปลงใดแปลงหนึ่งซึ่งมีด้านใดด้านหนึ่งกว้างไม่น้อยกว่า 12 เมตร ติดถนนสาธารณะ"
+        glossEn: "For a 12 m road, the plot must have one side ≥ 12 m fronting that public road …"
+      - source: S1
+        clause: "ข้อ 36 (3)"
+        page: 73
+        quoteTh: "ซึ่งมีด้านใดด้านหนึ่งกว้างไม่น้อยกว่า 16 เมตร ติดถนนสาธารณะ ซึ่งใช้เป็นทางเข้าออกที่มีขนาดเขตทางไม่น้อยกว่า 16 เมตร"
+        glossEn: "For a 16 m road, a side ≥ 16 m fronting a road of ROW ≥ 16 m used as access …"
+      - source: S1
+        clause: "ข้อ 36 (4)"
+        page: 73
+        quoteTh: "ซึ่งมีด้านใดด้านหนึ่งกว้างไม่น้อยกว่า 30 เมตร ติดถนนสาธารณะ ซึ่งใช้เป็นทางเข้าออกที่มีขนาดเขตทางไม่น้อยกว่า 30 เมตร ยาวต่อเนื่องกันโดยตลอดจนไปเชื่อมต่อ กับถนนสาธารณะอื่น"
+        glossEn: "For a 30 m road, a side ≥ 30 m fronting it, the road continuing at that width to another public road."
+
+  - id: Z8
+    title: "The 500 m station distance is measured from the platform edge"
+    status: V
+    decision: D-013
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "Whenever a rule allows an exception within 500 m of a mass-transit station. Operating stations only (D-013)."
+    params: { radius: 500 }
+    citations:
+      - source: S1
+        clause: "ข้อ 37"
+        page: 73
+        quoteTh: "ให้วัดระยะจากแนวเขตชานชาลาสถานีรถไฟฟ้าขนส่งมวลชน"
+        glossEn: "Measure the distance from the edge of the station platform."
+
+  - id: Z9
+    title: "Planting strips ล.2 (2 m along listed roads) and ล.3 (3 m / 6 m along waterways)"
+    status: V
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "ล.2 on listed roads (Krung Thonburi Road is ล.2-32); ล.3 on public waterways (the Chao Phraya west bank is ล.3-7). Fences, gates and driveways are excepted."
+    params: { l2Strip: 2, l3StripNarrow: 3, l3StripWide: 6, waterWidthThreshold: 10 }
+    citations:
+      - source: S1
+        clause: "ข้อ 40 (1)"
+        page: 74
+        quoteTh: "ให้มีที่ว่างห่างจากแนวเขตทาง ไม่น้อยกว่า 2 เมตร เพื่อปลูกต้นไม้"
+        glossEn: "Land on listed roads keeps an open strip ≥ 2 m from the ROW line for planting."
+      - source: S1
+        clause: "ข้อ 40 (2)"
+        page: 74
+        quoteTh: "ที่ดินซึ่งตั้งอยู่ริมแหล่งน้ำสาธารณะที่มีความกว้างน้อยกว่า 10 เมตร ให้มีที่ว่างเพื่อปลูกต้นไม้ ตามแนวขนานกับริมแหล่งน้ำสาธารณะนั้นไม่น้อยกว่า 3 เมตร"
+        glossEn: "Along a public waterway under 10 m wide, an open strip ≥ 3 m for planting …"
+      - source: S1
+        clause: "ข้อ 40 (2)"
+        page: 74
+        quoteTh: "ตั้งแต่ 10 เมตร ขึ้นไป ให้มีที่ว่างเพื่อปลูกต้นไม้ตามแนวขนานกับริมแหล่งน้ำสาธารณะนั้นไม่น้อยกว่า 6 เมตร"
+        glossEn: "… and ≥ 6 m where the waterway is 10 m wide or more."
+      - source: S1
+        clause: "รายชื่อถนน ล.2 (ล.2-32)"
+        page: 241
+        quoteTh: "ล.2-32 ถนนกรุงธนบุรี เริ่มต้นจากบริเวณที่ถนนกรุงธนบุรี บรรจบกับถนนเจริญนคร"
+        glossEn: "ล.2-32 is Krung Thonburi Road, starting where it meets Charoen Nakhon Road."
+
+  - id: Z10
+    title: "Planned road widenings (ถนนสาย ก / ข) move the road edge; land inside is for transport only"
+    status: I
+    decision: D-005
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Where a planned widening line (GIS layers 4/5) crosses the plot. Where the line runs is GIS data (I)."
+    params: {}
+    citations:
+      - source: S1
+        clause: "ข้อ 36 วรรคสอง"
+        page: 73
+        quoteTh: "ให้ถือแนวเขตทางของถนนโครงการตามถนนสาย ก และถนนสาย ข ที่เป็นถนนเดิมขยาย เป็นแนวเขตทางของถนนสาธารณะ สำหรับใช้ในการกำหนดแนวอาคารและระยะต่าง ๆ ตามกฎหมายว่าด้วยการควบคุมอาคาร"
+        glossEn: "The planned ROW line of widened roads counts as the public road's ROW line for building lines and distances."
+      - source: S1
+        clause: "ข้อ 45"
+        page: 75
+        quoteTh: "การใช้ประโยชน์ที่ดินในพื้นที่เขตทางของถนนโครงการตามแผนผังแสดงโครงการ คมนาคมและขนส่งและของโครงการทางพิเศษให้ใช้ประโยชน์เพื่อการคมนาคมขนส่งและสาธารณประโยชน์ เท่านั้น"
+        glossEn: "Land inside a planned road's ROW may be used only for transport and public benefit."
+
+  - id: Z11
+    title: "FAR bonuses (≤ 20 % in total); only the ข้อ 55 rainwater bonus is modelled, as an opt-in what-if"
+    status: V
+    decision: D-009
+    model: note
+    appliesTo: [condo, office]
+    appliesWhen: "Off by default (D-009). Rainwater: storing ≥ 1 m³ per 50 m² of plot gives +5 % of base FAR, proportionally more up to +20 %."
+    params:
+      rain: { plotAreaPerM3: 50, bonusAtThreshold: 0.05, maxBonus: 0.2 }
+      totalBonusCap: 0.2
+    citations:
+      - source: S1
+        clause: "ข้อ 55"
+        page: 78
+        quoteTh: "ที่กักเก็บน้ำได้ในสัดส่วน ไม่น้อยกว่า 1 ลูกบาศก์เมตร ต่อพื้นที่ดิน 50 ตารางเมตร ให้มีอัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดิน เพิ่มได้ไม่เกินร้อยละห้า ถ้าสามารถกักเก็บน้ำได้มากกว่า 1 ลูกบาศก์เมตร ให้มีอัตราส่วนพื้นที่อาคารรวม ต่อพื้นที่ดินเพิ่มได้ตามสัดส่วน แต่ทั้งนี้ต้องไม่เกินร้อยละยี่สิบ"
+        glossEn: "Storage of ≥ 1 m³ per 50 m² of plot allows up to +5 % FAR; more storage allows a proportional bonus up to +20 %."
+      - source: S1
+        clause: "ข้อ 57"
+        page: 79
+        quoteTh: "การเพิ่มอัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดินตามข้อ 51 ถึงข้อ 56 ให้มีอัตราส่วน พื้นที่อาคารรวมต่อพื้นที่ดินรวมกันเพิ่มได้ไม่เกินร้อยละยี่สิบ"
+        glossEn: "All FAR bonuses under clauses 51–56 together may not exceed 20 %."
+
+  - id: Z12
+    title: "ย.8 sets no zoning height limit or zoning setback"
+    status: V
+    model: note
+    appliesTo: [condo, office]
+    appliesWhen: "Always in ย.8. The clause lists only FAR and open space; height and setbacks come from building control (B1–B8)."
+    params: { zoningHeightLimit: null, zoningSetback: null }
+    citations:
+      - source: S1
+        clause: "ข้อ 15 วรรคสาม"
+        page: 32
+        quoteTh: "การใช้ประโยชน์ที่ดินประเภทนี้ ให้เป็นไปดังต่อไปนี้ (1) มีอัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดินไม่เกิน 6 : 1"
+        glossEn: "Land use in this zone shall be as follows (1) FAR ≤ 6 : 1 … (only FAR and open space follow)."
+
+  # ---------------------------------------------------------------- building control (Reg 55, Reg 33, BKK 2001)
+  - id: B1
+    title: "Building line from the road (table 3.2b)"
+    status: V
+    decision: D-005
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Every road edge. \"Strict\" rows apply to buildings over 2 storeys or 8 m, large buildings and commercial buildings (offices). Centreline = frontage edge offset outward by ROW/2 (D-005)."
+    params:
+      anyBuilding: { roadBelow: 6, fromCentreline: 3 }
+      strict:
+        narrowBelow: 10
+        narrowFromCentreline: 6
+        midMaxWidth: 20
+        midShareOfWidth: 0.1
+        wideFromEdge: 2
+      strictTrigger: { storeysOver: 2, heightOver: 8 }
+    citations:
+      - source: S5
+        clause: "Reg 55 ข้อ 41 วรรคหนึ่ง"
+        quoteTh: "อาคารที่ก่อสร้างหรือดัดแปลงใกล้ถนนสาธารณะที่มีความกว้างน้อยกว่า 6 เมตร ให้ร่นแนวอาคารห่างจาก กึ่งกลางถนนสาธารณะอย่างน้อย 3 เมตร"
+        glossEn: "Near a public road under 6 m wide, set the building line back ≥ 3 m from the road centreline."
+      - source: S5
+        clause: "Reg 55 ข้อ 41 วรรคสอง (1)–(3)"
+        quoteTh: "(1) ถ้าถนนสาธารณะนั้นมีความกว้างน้อยกว่า 10 เมตร ให้ร่นแนวอาคารห่างจากกึ่งกลางถนนสาธารณะ อย่างน้อย 6 เมตร (2) ถ้าถนนสาธารณะนั้นมีความกว้างตั้งแต่ 10 เมตรขึ้นไป แต่ไม่เกิน 20 เมตร ให้ร่นแนวอาคารห่างจาก เขตถนนสาธารณะอย่างน้อย 1 ใน 10 ของความกว้างของถนนสาธารณะ (3) ถ้าถนนสาธารณะนั้นมีความกว้างเกิน 20 เมตรขึ้นไป ให้ร่นแนวอาคารห่างจากเขตถนนสาธารณะ อย่างน้อย 2 เมตร"
+        glossEn: "Taller, commercial and similar buildings: road < 10 m → 6 m from the centreline; 10–20 m → width/10 from the ROW edge; > 20 m → 2 m from the ROW edge."
+      - source: S7
+        clause: "BKK ข้อ 50"
+        quoteTh: "อาคารที่สูงเกิน 2 ชั้นหรือเกิน 8 เมตร อาคารขนาดใหญ่ ห้องแถว ตึกแถว อาคารพาณิชย์ โรงงาน อาคารสาธารณะ คลังสินค้า"
+        glossEn: "Bangkok applies the same strict rows to buildings over 2 storeys or 8 m, large buildings and commercial buildings."
+
+  - id: B2
+    title: "Water setback 3 m (< 10 m wide), 6 m (≥ 10 m), 12 m (lakes, sea); the Chao Phraya takes 6 m"
+    status: I
+    decision: D-031
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Water edges. Applied together with the ล.3 strip (Z9): the larger governs."
+    params: { narrow: 3, wide: 6, largeWater: 12, widthThreshold: 10, chaoPhrayaClass: wide }
+    citations:
+      - source: S5
+        clause: "Reg 55 ข้อ 42"
+        quoteTh: "ถ้าแหล่งน้ำสาธารณะนั้นมีความกว้างตั้งแต่ 10 เมตรขึ้นไป ต้องร่นแนวอาคารให้ห่างจากเขตแหล่งน้ำสาธารณะนั้นไม่น้อยกว่า 6 เมตร"
+        glossEn: "Near a public waterway 10 m wide or more, set the building back ≥ 6 m from its edge."
+      - source: S5
+        clause: "Reg 55 ข้อ 42"
+        quoteTh: "สำหรับอาคารที่ก่อสร้างหรือดัดแปลงใกล้แหล่งน้ำสาธารณะขนาดใหญ่ เช่น บึง ทะเลสาบ หรือทะเล ต้องร่นแนว อาคารให้ห่างจากเขตแหล่งน้ำสาธารณะนั้นไม่น้อยกว่า 12 เมตร"
+        glossEn: "Near large water bodies such as marshes, lakes or the sea, ≥ 12 m."
+
+  - id: B3
+    title: "Height plane, 2 × the distance to the far edge of the nearest public road; multi-road cases per D-006"
+    status: I
+    decision: D-006
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Always. Corner of unequal roads and facing roads ≤ 60 m apart use the wider road, with a 60 m length check; a road ≥ 80 m within 100 m (access ≥ 12 m) governs in Bangkok; otherwise the lowest plane of all frontage roads."
+    params:
+      slope: 2
+      facingRoads: { maxGap: 60, maxWidthAlongWider: 60 }
+      corner: { maxLengthAlongNarrower: 60 }
+      wideRoad: { minWidth: 80, maxDistance: 100, minAccess: 12 }
+    citations:
+      - source: S5
+        clause: "Reg 55 ข้อ 44"
+        quoteTh: "ความสูงของอาคารไม่ว่าจากจุดหนึ่งจุดใด ต้องไม่เกินสองเท่าของระยะราบ วัดจากจุดนั้นไปตั้งฉากกับแนว เขตด้านตรงข้ามของถนนสาธารณะที่อยู่ใกล้อาคารนั้นที่สุด"
+        glossEn: "Height at any point ≤ 2 × the horizontal distance, at right angles, to the far edge of the nearest public road."
+      - source: S5
+        clause: "Reg 55 ข้อ 45"
+        quoteTh: "อาคารหลังเดียวกันซึ่งมีถนนสาธารณะสองสายขนาดไม่เท่ากันขนาบอยู่เมื่อระยะระหว่างถนนสาธารณะ สองสายนั้นไม่เกิน 60 เมตร และส่วนกว้างของอาคารตามแนวถนนสาธารณะที่กว้างกว่าไม่เกิน 60 เมตร"
+        glossEn: "Between two unequal facing roads ≤ 60 m apart, with the building ≤ 60 m wide along the wider road, measure from the wider road."
+      - source: S5
+        clause: "Reg 55 ข้อ 46"
+        quoteTh: "อาคารหลังเดียวกันซึ่งอยู่ที่มุมถนนสาธารณะสองสายขนาดไม่เท่ากัน ความสูงของอาคาร ณ จุดใดต้องไม่ เกินสองเท่าของระยะราบที่ใกล้ที่สุด จากจุดนั้นไปตั้งฉากกับแนวเขตถนนสาธารณะด้านตรงข้ามของสายที่กว้างกว่า และความ ยาวของอาคารตามแนวถนนสาธารณะที่แคบกว่าต้องไม่เกิน 60 เมตร"
+        glossEn: "At a corner of two unequal roads, measure from the wider road; the building's length along the narrower road ≤ 60 m."
+      - source: S7
+        clause: "BKK ข้อ 49"
+        quoteTh: "กรณีอาคารตั้งอยู่ริมหรือห่างไม่เกิน 100 เมตร จากถนนสาธารณะที่กว้างไม่น้อยกว่า 80 เมตร และมีทางเข้าออก จากอาคารสู่ทางสาธารณะนั้นกว้างไม่น้อยกว่า 12 เมตร ให้คิดความสูงของอาคารจากความกว้างของถนนสาธารณะที่กว้าง ที่สุดเป็นเกณฑ์"
+        glossEn: "Within 100 m of a road ≥ 80 m wide, with access ≥ 12 m wide, measure from the widest road."
+
+  - id: B4
+    title: "Walls with openings 2 m from private boundaries up to 9 m, 3 m from 9 to 23 m (openings assumed on all sides)"
+    status: A
+    decision: D-032
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Sides facing private land (and water edges, where B2 and Z9 usually govern). Whole-building class (D-020)."
+    params: { heightSplit: 9, upTo9: 2, from9To23: 3, blankWallMin: 0.5 }
+    citations:
+      - source: S5
+        clause: "Reg 55 ข้อ 50"
+        quoteTh: "(1) อาคารที่มีความสูงไม่เกิน 9 เมตร ผนังหรือระเบียงต้องอยู่ห่างเขตที่ดินไม่น้อยกว่า 2 เมตร (2) อาคารที่มีความสูงเกิน 9 เมตร แต่ไม่ถึง 23 เมตร ผนังหรือระเบียงต้องอยู่ห่างเขตที่ดินไม่น้อยกว่า 3 เมตร"
+        glossEn: "Walls with openings or balconies: ≤ 9 m tall → ≥ 2 m from the boundary; 9–23 m → ≥ 3 m."
+      - source: S7
+        clause: "BKK ข้อ 54"
+        quoteTh: "อาคารด้านชิดที่ดินเอกชน ช่องเปิด ประตู หน้าต่าง ช่องระบายอากาศ หรือริมระเบียงสำหรับชั้น 2 ลงมา หรือสูงไม่เกิน 9 เมตร ต้องอยู่ห่างเขตที่ดินไม่น้อยกว่า 2 เมตร และสำหรับชั้น 3 ขึ้นไปหรือสูงเกิน 9 เมตร ต้องห่างไม่น้อยกว่า 3 เมตร"
+        glossEn: "Bangkok: on sides facing private land, openings up to storey 2 or 9 m → 2 m; storey 3 and up or over 9 m → 3 m."
+
+  - id: B5
+    title: "Clear space all round the building, 1 m (≤ 15 m tall) or 2 m (> 15 m)"
+    status: V
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Every edge, road side included."
+    params: { heightSplit: 15, upTo15: 1, over15: 2 }
+    citations:
+      - source: S7
+        clause: "BKK ข้อ 55"
+        quoteTh: "อาคารที่มีความสูงไม่เกิน 15 เมตร ต้องมีที่ว่างโดยรอบอาคารไม่น้อยกว่า 1 เมตร"
+        glossEn: "Buildings up to 15 m tall need ≥ 1 m of open space all round."
+      - source: S7
+        clause: "BKK ข้อ 55"
+        quoteTh: "อาคารที่มีความสูงเกิน 15 เมตร ต้องมีที่ว่างโดยรอบอาคารไม่น้อยกว่า 2 เมตร"
+        glossEn: "Buildings over 15 m tall need ≥ 2 m all round."
+
+  - id: B6
+    title: "Definitions: high-rise ≥ 23 m (to the roof deck); extra-large ≥ 10,000 m²; large (Bangkok) > 2,000 m², or ≥ 15 m and > 1,000 m²"
+    status: V
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "Sets the building regime (D-020). Low-rise designs stay below 23 m and below 10,000 m²."
+    params:
+      highRiseHeight: 23
+      extraLargeArea: 10000
+      large: { area: 2000, tallHeight: 15, tallArea: 1000 }
+    citations:
+      - source: S6
+        clause: "Reg 33 ข้อ 1 (อาคารสูง)"
+        quoteTh: "“อาคารสูง” หมายความว่า อาคารที่บุคคลอาจเข้าอยู่หรือเข้าใช้สอยได้โดยมีความสูงตั้งแต่ 23.00 เมตรขึ้นไป"
+        glossEn: "A high-rise building is one people can occupy with a height of 23 m or more."
+      - source: S6
+        clause: "Reg 33 ข้อ 1 (การวัดความสูง)"
+        quoteTh: "การ วัดความสูงของอาคารให้วัดจากระดับพื้นดินที่ก่อสร้างถึงพื้นดาดฟ้า"
+        glossEn: "Height is measured from ground level to the roof deck."
+      - source: S6
+        clause: "Reg 33 ข้อ 1 (อาคารขนาดใหญ่พิเศษ)"
+        quoteTh: "โดยมีพื้นที่รวมกันทุกชั้นหรือชั้นหนึ่งชั้นใดในหลังเดียวกันตั้งแต่ 10,000 ตารางเมตรขึ้นไป"
+        glossEn: "Extra-large: total floor area of all floors, or any one floor, in one building of 10,000 m² or more."
+      - source: S7
+        clause: "BKK ข้อ 5 (อาคารขนาดใหญ่)"
+        quoteTh: "โดยมีพื้นที่อาคารรวมกันทุกชั้นในหลังเดียวกันเกิน 2,000 ตารางเมตร หรืออาคารที่มีความสูงตั้งแต่ 15 เมตรขึ้นไป และมีพื้นที่อาคารรวมกันทุกชั้นในหลังเดียวกันเกิน 1,000 ตารางเมตร"
+        glossEn: "Large building (Bangkok): total floor area over 2,000 m², or 15 m or taller with over 1,000 m²."
+
+  - id: B7
+    title: "High-rise and extra-large, 6 m from neighbouring land and the public road; 6 m fire lane all round"
+    status: V
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "HR regime (high-rise or extra-large), above and below ground. The fire lane may sit inside the setback."
+    params: { setback: 6, fireLaneWidth: 6 }
+    citations:
+      - source: S6
+        clause: "Reg 33 ข้อ 4"
+        quoteTh: "ส่วนที่เป็นขอบเขตนอกสุดของอาคารสูงหรืออาคารขนาดใหญ่พิเศษไม่ว่าจะอยู่ในระดับเหนือพื้นดินหรือต่ำ กว่าระดับพื้นดินต้องห่างจากเขตที่ดินของผู้อื่นหรือถนนสาธารณะไม่น้อยกว่า 6.00 เมตร"
+        glossEn: "The outermost parts of a high-rise or extra-large building, above or below ground, ≥ 6 m from others' land or the public road."
+      - source: S6
+        clause: "Reg 33 ข้อ 3"
+        quoteTh: "อาคารสูงหรืออาคารขนาดใหญ่พิเศษต้องจัดให้มีถนนที่มีผิวการจราจรกว้างไม่น้อยกว่า 6.00 เมตร"
+        glossEn: "A high-rise or extra-large building needs a road with a 6 m carriageway (all round, for fire engines)."
+
+  - id: B8
+    title: "High-rise and extra-large road access, a 12 m side on a road with ROW ≥ 10 m (≥ 18 m above 30,000 m²)"
+    status: V
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "HR regime. On a road under 10 m the building must stay below 23 m and below 10,000 m²."
+    params:
+      upTo30000: { maxArea: 30000, minRow: 10, minFrontage: 12 }
+      above30000: { minRow: 18, minFrontage: 12 }
+    citations:
+      - source: S6
+        clause: "Reg 33 ข้อ 2 วรรคหนึ่ง"
+        quoteTh: "ที่ดินที่ใช้เป็นที่ตั้งของอาคารสูงหรืออาคารขนาดใหญ่พิเศษที่มีพื้นที่อาคารรวมกันทุกชั้นไม่เกิน 30,000 ตารางเมตร ต้องมีด้านหนึ่งด้านใดของที่ดินนั้นยาวไม่น้อยกว่า 12.00 เมตร ติดถนนสาธารณะที่มีเขตทางกว้างไม่น้อยกว่า 10.00 เมตร"
+        glossEn: "Up to 30,000 m²: one side of the plot ≥ 12 m long on a public road with ROW ≥ 10 m."
+      - source: S6
+        clause: "Reg 33 ข้อ 2 วรรคสอง"
+        quoteTh: "ที่มีพื้นที่อาคารรวมกันทุกชั้นมากกว่า 30,000 ตารางเมตร ต้องมีด้านหนึ่งด้านใดของที่ดินนั้นยาวไม่น้อยกว่า 12.00 เมตร ติดถนนสาธารณะที่มีเขตทางกว้างไม่น้อยกว่า 18.00 เมตร"
+        glossEn: "Over 30,000 m²: a side ≥ 12 m on a public road with ROW ≥ 18 m."
+
+  - id: B9
+    title: "High-rise and extra-large FAR ≤ 10 (never binds in ย.8)"
+    status: V
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "HR regime."
+    params: { far: 10 }
+    citations:
+      - source: S6
+        clause: "Reg 33 ข้อ 5"
+        quoteTh: "ต่อพื้นที่ดินที่ใช้เป็นที่ตั้งอาคารไม่เกิน 10 ต่อ 1"
+        glossEn: "Floor area of all buildings over the plot area must not exceed 10 : 1."
+
+  - id: B10
+    title: "Minimum open space, condo max(30 % land, 30 % largest floor); office max(10 % land, 10 % largest floor)"
+    status: A
+    decision: D-004
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "Always, combined with Z2 by taking the maximum (D-004). Each rule is verified; taking the maximum is our decision."
+    params:
+      residential: { landShare: 0.3, largestFloorShare: 0.3 }
+      other: { landShare: 0.1, largestFloorShare: 0.1 }
+    citations:
+      - source: S5
+        clause: "Reg 55 ข้อ 33 (1)"
+        quoteTh: "อาคารอยู่อาศัย และอาคารอยู่อาศัยรวม ต้องมีที่ว่างไม่น้อยกว่า 30 ใน 100 ส่วนของพื้นที่ชั้นใด ชั้นหนึ่งที่มากที่สุดของอาคาร"
+        glossEn: "Residential and condo buildings: open space ≥ 30 % of the largest floor."
+      - source: S5
+        clause: "Reg 55 ข้อ 33 (2)"
+        quoteTh: "ต้องมีที่ว่างไม่น้อยกว่า 10 ใน 100 ส่วน ของพื้นที่ชั้นใดชั้นหนึ่งที่มากที่สุดของอาคาร"
+        glossEn: "Commercial and other non-residential buildings: ≥ 10 % of the largest floor."
+      - source: S7
+        clause: "BKK ข้อ 52 (1)"
+        quoteTh: "(1) อาคารอยู่อาศัย ต้องมีที่ว่างไม่น้อยกว่า 30 ใน 100 ส่วนของพื้นที่ที่ดิน"
+        glossEn: "Bangkok: residential buildings ≥ 30 % of the land."
+      - source: S7
+        clause: "BKK ข้อ 52 (2)"
+        quoteTh: "ซึ่งไม่ได้ใช้เป็นที่อยู่อาศัย ต้องมีที่ว่างไม่น้อยกว่า 10 ใน 100 ส่วนของพื้นที่ที่ดิน"
+        glossEn: "Bangkok: non-residential buildings ≥ 10 % of the land."
+      - source: S6
+        clause: "Reg 33 ข้อ 6"
+        quoteTh: "(1) อาคารที่อยู่อาศัยต้องมีที่ว่างไม่น้อยกว่าร้อยละ 30 ของพื้นที่ดินที่ใช้เป็นที่ตั้งอาคาร"
+        glossEn: "High-rise and extra-large residential buildings ≥ 30 % of the land."
+
+  - id: B11
+    title: "Floor area includes balconies; excludes the roof deck and stairs above the roof"
+    status: V
+    model: check
+    appliesTo: [condo, office]
+    appliesWhen: "Every floor-area total."
+    params: { includesBalconies: true, excludesRoofDeck: true }
+    citations:
+      - source: S6
+        clause: "Reg 33 ข้อ 1 (พื้นที่อาคาร)"
+        quoteTh: "และหมายความรวมถึงเฉลียงหรือระเบียง ด้วย แต่ไม่รวมพื้นดาดฟ้าและบันไดนอกหลังคา"
+        glossEn: "Floor area includes verandas and balconies but not the roof deck or stairs above the roof."
+
+  - id: B12
+    title: "Parking (inner Bangkok), condo 1 per unit ≥ 60 m²; office 1 per 60 m²; large building max(sum, 1 per 120 m²)"
+    status: A
+    decision: D-011
+    model: limit
+    appliesTo: [condo, office]
+    appliesWhen: "Khlong San lies in the 1971 Nakhon Luang municipality, so inner rates apply (I). The 120 m² base includes parking floors (A). Large building for parking per Reg 7 (≥ 15 m and > 1,000 m², or > 2,000 m² in total or on any floor)."
+    params:
+      condo: { minUnitArea: 60, spacesPerUnit: 1 }
+      office: { areaPerSpace: 60, minOfficeArea: 300 }
+      large: { areaPerSpace: 120 }
+      largeBuilding: { tallHeight: 15, tallArea: 1000, area: 2000 }
+    citations:
+      - source: S9
+        clause: "Reg 7 ข้อ 3 (1)"
+        quoteTh: "(1) ในเขตท้องที่กรุงเทพมหานคร เฉพาะในเขตเทศบาลนครหลวงตามประกาศของคณะปฏิวัติ ฉบับที่ 25 ลงวันที่ 21 ธันวาคม พ.ศ. 2514"
+        glossEn: "These rates apply in Bangkok within the Nakhon Luang municipality of 21 Dec 1971."
+      - source: S9
+        clause: "Reg 7 ข้อ 2 (3) and ข้อ 3 (1)(ค)"
+        quoteTh: "อาคารชุดที่มีพื้นที่แต่ละครอบครัวตั้งแต่ 60 ตารางเมตรขึ้นไป"
+        glossEn: "Condos with units of 60 m² or more need parking (one space per unit)."
+      - source: S9
+        clause: "Reg 7 ข้อ 3 (1)(ค)"
+        quoteTh: "(ค) อาคารชุด ให้มีที่จอดรถยนต์ไม่น้อยกว่า 1 คันต่อ 1 ครอบครัว"
+        glossEn: "Condo: at least 1 space per unit."
+      - source: S9
+        clause: "Reg 7 ข้อ 3 (1)(ฉ)"
+        quoteTh: "สำนักงาน ให้มีที่จอดรถยนต์ไม่น้อยกว่า 1 คันต่อพื้นที่ 60 ตารางเมตร เศษของ 60 ตารางเมตร ให้คิดเป็น 60 ตารางเมตร"
+        glossEn: "Office: at least 1 space per 60 m²; a part of 60 m² counts as 60 m²."
+      - source: S9
+        clause: "Reg 7 ข้อ 3 (1)(ซ)"
+        quoteTh: "(ซ) อาคารขนาดใหญ่ ให้มีที่จอดรถยนต์ตามจำนวนที่กำหนดของแต่ละประเภทของอาคารที่ใช้เป็น ที่ประกอบกิจการในอาคารขนาดใหญ่นั้นรวมกัน หรือให้มีที่จอดรถยนต์ไม่น้อยกว่า 1 คันต่อพื้นที่อาคาร 120 ตารางเมตร"
+        glossEn: "Large building: the sum of the uses' requirements, or 1 space per 120 m² of building area (the greater governs)."
+      - source: S9
+        clause: "Reg 7 ข้อ 1 (12) (อาคารขนาดใหญ่)"
+        quoteTh: "โดยมีความสูงจากระดับถนนตั้งแต่ 15 เมตรขึ้นไป และมีพื้นที่รวมกันทุก ชั้นในหลังเดียวกันเกิน 1,000 ตารางเมตร หรือมีพื้นที่รวมกันทุกชั้นหรือชั้นหนึ่งชั้นใดในหลังเดียวกันเกิน 2,000 ตารางเมตร"
+        glossEn: "Large building (parking): 15 m or taller with over 1,000 m², or over 2,000 m² in total or on any one floor."
+
+  - id: B13
+    title: "Parking floors count toward FAR (inferred; conservative)"
+    status: I
+    decision: D-011
+    model: check
+    appliesTo: [condo, office]
+    appliesWhen: "Always. The public-parking bonus exempts only the extra parking from FAR, which implies parking normally counts."
+    params: { parkingCountsTowardFar: true }
+    citations:
+      - source: S1
+        clause: "ข้อ 54 วรรคสอง"
+        page: 78
+        quoteTh: "พื้นที่จอดรถยนต์ที่เพิ่มขึ้นให้ได้รับการยกเว้นไม่ต้องนำมาพิจารณาอัตราส่วนพื้นที่อาคารรวม ต่อพื้นที่ดินและอัตราส่วนของที่ว่างต่อพื้นที่อาคารรวม"
+        glossEn: "The additional parking area is exempt from FAR and open-space ratios (so parking otherwise counts)."
+
+  - id: B14
+    title: "Condo units ≥ 20 m²"
+    status: V
+    model: check
+    appliesTo: [condo]
+    appliesWhen: "Every condo unit."
+    params: { minUnitArea: 20 }
+    citations:
+      - source: S5
+        clause: "Reg 55 ข้อ 19"
+        quoteTh: "อาคารอยู่อาศัยรวมต้องมีพื้นที่ภายในแต่ละหน่วยที่ใช้เพื่อการอยู่อาศัยไม่น้อยกว่า 20 ตารางเมตร"
+        glossEn: "Each condo unit must have at least 20 m² of internal living area."
+
+  - id: B15
+    title: "Separation between buildings on one plot (4–6 m between walls with openings)"
+    status: V
+    model: note
+    appliesTo: [condo, office]
+    appliesWhen: "Only for two-building concepts, which the designs do not use (one tower per design, D-023)."
+    params: {}
+    citations:
+      - source: S5
+        clause: "Reg 55 ข้อ 48 (1)(ก)"
+        quoteTh: "(ก) อาคารที่มีความสูงไม่เกิน 9 เมตร ผนังหรือระเบียงของอาคารต้องอยู่ห่างจากผนังหรือระเบียง ของอาคารอื่นที่มีความสูงไม่เกิน 9 เมตร ไม่น้อยกว่า 4 เมตร"
+        glossEn: "Two buildings up to 9 m tall: walls with openings ≥ 4 m apart."
+
+  - id: B16
+    title: "Bangkok \"on a public way\" test, road-facing wall > 1/8 of the perimeter and within 20 m of the road"
+    status: V
+    model: check
+    appliesTo: [condo, office]
+    appliesWhen: "Design check. Otherwise a front open space of 6 m (12 m if over 3 storeys) linked to the road is needed. Commercial buildings also need a 2 m rear walkway (52(7))."
+    params:
+      roadFacingPerimeterShare: 0.125
+      maxDistanceFromRoad: 20
+      frontSpace: 6
+      frontSpaceOver3Storeys: 12
+      rearWalkwayCommercial: 2
+    citations:
+      - source: S7
+        clause: "BKK ข้อ 53"
+        quoteTh: "แนวอาคารด้านที่ประชิดติดริมทางสาธารณะ ต้องมีความยาวมากกว่า 1 ใน 8 ส่วนของความยาวเส้นรอบรูป ภายนอกของอาคาร ทั้งนี้ แนวอาคารด้านที่ประชิดติดทางสาธารณะต้องห่างทางสาธารณะไม่เกิน 20 เมตร"
+        glossEn: "The road-side building line must be longer than 1/8 of the building's outer perimeter and lie within 20 m of the public way."
+      - source: S7
+        clause: "BKK ข้อ 52 (6)"
+        quoteTh: "ให้มีที่ว่างด้านหน้ากว้างไม่น้อยกว่า 6 เมตร อาคารตามวรรคหนึ่งถ้าสูงเกิน 3 ชั้น ให้มีที่ว่างกว้างไม่น้อยกว่า 12 เมตร"
+        glossEn: "Otherwise a front open space ≥ 6 m wide; ≥ 12 m if over 3 storeys."
+      - source: S7
+        clause: "BKK ข้อ 52 (7)"
+        quoteTh: "(7) อาคารพาณิชย์ โรงงานอุตสาหกรรม และอาคารสาธารณะ จะต้องมีที่ว่างโดยปราศจากสิ่งปกคลุมเป็น ทางเดินหลังอาคารได้ถึงกัน กว้างไม่น้อยกว่า 2 เมตร"
+        glossEn: "Commercial, industrial and public buildings need a clear 2 m walkway behind the building."
+
+  - id: B17
+    title: "High-rise fire access, a strip ≥ 12 m wide from the road to the building, kept clear"
+    status: V
+    model: check
+    appliesTo: [condo, office]
+    appliesWhen: "HR regime."
+    params: { width: 12 }
+    citations:
+      - source: S6
+        clause: "Reg 33 ข้อ 2 วรรคสาม"
+        quoteTh: "ที่ดินด้านที่ติดถนนสาธารณะตามวรรคหนึ่งและวรรคสอง ต้องมีความกว้างไม่น้อยกว่า 12.00 เมตร ยาวต่อเนื่องกัน โดยตลอดจนถึงบริเวณที่ตั้งของอาคาร และที่ดินนั้นต้องว่างเพื่อสามารถใช้เป็นทางเข้าออกของรถดับเพลิงได้โดยสะดวกด้วย"
+        glossEn: "The land from the road must be ≥ 12 m wide all the way to the building and kept clear for fire engines."
+
+  # ---------------------------------------------------------------- special areas (RESEARCH §3.4)
+  - id: SA1
+    title: "King Taksin Monument height control, ≤ 17 m within 200 m; ≤ 27 m from 200 to 300 m"
+    status: V
+    decision: D-008
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Where the plot falls inside the circles (centred on the monument). Height to the top of the highest storey's wall."
+    params:
+      zones:
+        - { name: zone1, innerRadius: 0, outerRadius: 200, maxHeight: 17 }
+        - { name: zone2, innerRadius: 200, outerRadius: 300, maxHeight: 27 }
+    citations:
+      - source: S17
+        clause: "ข้อ 1 (บริเวณที่ 1, บริเวณที่ 2)"
+        quoteTh: "“บริเวณที่ 1” หมายความว่า พื้นที่ภายในบริเวณรัศมี 200 เมตร จากจุดกึ่งกลาง ของพระบรมราชานุสาวรีย์สมเด็จพระเจ้าตากสินมหาราช"
+        glossEn: "Zone 1 is the area within 200 m of the centre of the King Taksin Monument."
+      - source: S17
+        clause: "ข้อ 1 (บริเวณที่ 2)"
+        quoteTh: "“บริเวณที่ 2” หมายความว่า พื้นที่ในบริเวณรอบนอกแนวเขตบริเวณที่ 1 ในระยะ 100 เมตร"
+        glossEn: "Zone 2 is the 100 m ring outside zone 1."
+      - source: S17
+        clause: "ข้อ 2 (1)–(2)"
+        quoteTh: "(1) ภายในบริเวณที่ 1 ห้ามก่อสร้างอาคารที่มีความสูงเกิน 17 เมตร (2) ภายในบริเวณที่ 2 ห้ามก่อสร้างอาคารที่มีความสูงเกิน 27 เมตร"
+        glossEn: "No building over 17 m in zone 1, or over 27 m in zone 2."
+
+  - id: SA2
+    title: "Chao Phraya riverside ordinance 1999, provisional caps (text unread)"
+    status: I
+    decision: D-007
+    model: envelope
+    appliesTo: [condo, office]
+    appliesWhen: "Where the plot overlaps the BMA riverside strip. On by default; can be switched off; always labelled \"unverified (secondary sources)\". Distances are from the bank."
+    params:
+      provisional: true
+      bands:
+        - { from: 0, to: 3, maxHeight: 0 }
+        - { from: 3, to: 15, maxHeight: 8 }
+        - { from: 15, to: 45, maxHeight: 16 }
+    citations:
+      - source: S21
+        clause: "BMA GIS layer 2 (ordinance title, Khlong San subdistricts, gazette Vol. 116 Part 40 Ngor p. 47)"
+        glossEn: "Scope only; the ordinance text could not be read (gazette 403, no archive copy)."
+      - source: S20
+        clause: "Secondary article quoting the 3 / 15 / 45 m bands"
+        glossEn: "Secondary source for the caps; not the legal text."
+
+  - id: SA3
+    title: "Rattanakosin buffer, area 2 (1999), warning only (text unread)"
+    status: A
+    decision: D-008
+    model: warning
+    appliesTo: [condo, office]
+    appliesWhen: "Where the plot overlaps the GIS polygon (north of about lat 13.729, outside ย.8-18)."
+    params: {}
+    citations:
+      - source: S11a
+        clause: "BMA GIS layer 2 (Vol. 116, Part 32 Ngor, p. 50)"
+        glossEn: "Scope from GIS only; the text was not read."
+
+  - id: SA4
+    title: "Krung Thonburi Road ordinance (1992), warning only (text unread)"
+    status: A
+    decision: D-008
+    model: warning
+    appliesTo: [condo, office]
+    appliesWhen: "Where the plot overlaps the GIS strip (lon 100.491–100.5045, lat 13.720–13.7215; mostly west of ย.8-18)."
+    params: {}
+    citations:
+      - source: S11a
+        clause: "BMA GIS layer 2"
+        glossEn: "Scope from GIS only; the text was not read."
+
+  # ---------------------------------------------------------------- EIA (information flags only, D-010)
+  - id: EIA1
+    title: "Condo EIA flag, ≥ 80 units or ≥ 4,000 m² usable area"
+    status: I
+    decision: D-010
+    model: info
+    appliesTo: [condo]
+    appliesWhen: "Information only, never pass/fail. Usable area = net floor area excluding parking (A)."
+    params: { units: 80, usableArea: 4000 }
+    citations:
+      - source: S18
+        clause: "MONRE notification item 31 (ASA summary, 16 Jan 2024)"
+        quoteTh: "31. อาคารอยู่อาศัยรวมตามกฎหมายว่าด้วยการควบคุม อาคาร ที่มีจำนวนห้องชุดหรือห้องพักตั้งแต่ 80"
+        glossEn: "Item 31, condos and similar buildings with 80 or more units (or ≥ 4,000 m² usable area) need an EIA."
+      - source: S18
+        clause: "MONRE notification item 31 (ASA summary)"
+        quoteTh: "หรือมีพื้นที่ใช้สอยตั้งแต่ 4,000 ตารางเมตร ขึ้นไป"
+        glossEn: "… or 4,000 m² of usable area or more."
+
+  - id: EIA2
+    title: "Office EIA flag, high-rise or extra-large private office building"
+    status: I
+    decision: D-010
+    model: info
+    appliesTo: [office]
+    appliesWhen: "Information only. The riverside high-rise item (27.1) is left out because its annex list of rivers was not read."
+    params: { highRiseOrExtraLarge: true }
+    citations:
+      - source: S19
+        clause: "MONRE notification item 27.3 (quoted in the ONEP consultation paper)"
+        quoteTh: "อาคารสูงหรืออาคารขนาดใหญ่พิเศษตามกฎหมายว่าด้วย การควบคุมอาคาร ในลำดับย่อยที่ 27.2 อาคารพาณิชย์ ที่ใช้ ประโยชน์ในการประกอบธุรกิจอย่างหนึ่งอย่างใดเพื่อ (1) – (3) 27.3 อาคารที่ใช้เป็นสำนักงานหรือที่ทำการของเอกชน"
+        glossEn: "Item 27, high-rise or extra-large buildings, includes 27.3, buildings used as private offices."
+
+  # ---------------------------------------------------------------- design module (assumption, used by designs and checker)
+  - id: P1
+    title: "Parking design module, 2.40 × 5.00 m bays at 90°, two-way access, 24 m² gross per space, 2.10 m clear height"
+    status: A
+    decision: D-011
+    model: check
+    appliesTo: [condo, office]
+    appliesWhen: "Every design. Spaces provided = floor(parking floor area ÷ 24). The 24 m² gross (bay plus aisle, ramps and columns) is our assumption."
+    params: { bayWidth: 2.4, bayLength: 5.0, grossAreaPerSpace: 24, clearHeight: 2.1, twoWayAccessWidth: 6 }
+    citations:
+      - source: S16
+        clause: "Reg 41 ข้อ 2 (2)"
+        quoteTh: "(2) ในกรณีที่จอดรถตั้งฉากกับแนวทางเดินรถ ให้มีความกว้างไม่น้อยกว่า 2.40 เมตร และความยาวไม่น้อยกว่า 5.00 เมตร แต่ทั้งนี้ จะต้องไม่จัดให้มีทางเข้าออกของรถเป็นทางเดินรถทางเดียว"
+        glossEn: "Bays at 90° to the aisle are ≥ 2.40 × 5.00 m, and access must not be one-way."
+      - source: S16
+        clause: "Reg 41 ข้อ 4"
+        quoteTh: "กับส่วนที่ต่ำสุดของชั้นที่ถัดไปของอาคาร ต้องไม่น้อยกว่า 2.10 เมตร"
+        glossEn: "Clear height in parking areas ≥ 2.10 m."
+      - source: S9
+        clause: "Reg 7 ข้อ 8"
+        quoteTh: "ข้อ 8 ทางเข้าออกของรถยนต์ต้องกว้างไม่น้อยกว่า 6 เมตร"
+        glossEn: "Vehicle entrances and exits ≥ 6 m wide (two-way)."

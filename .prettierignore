@@ -3,3 +3,7 @@ node_modules
 sources
 public/data
 *.md
+src/rules/compiled.json
+src/rules/types.ts
+rules
+tests/gate2/fixtures
