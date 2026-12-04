@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function ready(page: Page) {
-  await page.goto('/#fixture=R1');
+  await page.goto('./#fixture=R1');
   await expect(page.getByTestId('gfa-max')).toHaveText('12000.00 m²');
   await expect(page.getByTestId('map')).toHaveAttribute('data-draw-ready', 'true');
   await page.waitForFunction(() => !!window.__envelopeFixture?.projectVertex(0));

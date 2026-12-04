@@ -40,7 +40,7 @@ test('R1 and L1 show the worker and hand-calculated dimensions for both road wid
       external.push(url.origin);
     }
   });
-  await page.goto('/#fixture=R1');
+  await page.goto('./#fixture=R1');
   const expected = [
     { fixture: 'R1', width: 30, gfa: 12000, footprint: 1064, height: 148 },
     { fixture: 'R1', width: 6, gfa: 9999.99, footprint: 1496, height: 23 },
@@ -65,7 +65,7 @@ test('R1 and L1 show the worker and hand-calculated dimensions for both road wid
 test('dragging a vertex and changing the road or use refreshes numbers without navigation', async ({
   page,
 }) => {
-  await page.goto('/#fixture=R1');
+  await page.goto('./#fixture=R1');
   await expect(page.getByTestId('gfa-max')).toHaveText('12000.00 m²');
   const width = page.getByTestId('road-width');
   await width.fill('6');
@@ -104,7 +104,7 @@ test('dragging a vertex and changing the road or use refreshes numbers without n
 });
 
 test('the live geometry and drag frames stay within budget', async ({ page }) => {
-  await page.goto('/#fixture=L1');
+  await page.goto('./#fixture=L1');
   await expect(page.getByTestId('gfa-max')).toHaveText('16200.00 m²');
   await page.waitForFunction(() => !!window.__envelopeFixture?.projectVertex(2));
   const samples = await page.evaluate(async () => {
@@ -151,7 +151,7 @@ test('the 2D plan preserves geometry and limits when WebGL is unavailable', asyn
       },
     });
   });
-  await page.goto('/#fixture=R1');
+  await page.goto('./#fixture=R1');
   await expect(page.getByRole('img', { name: '2D site plan and envelope footprint' })).toBeVisible();
   await expect(page.getByTestId('gfa-max')).toHaveText('12000.00 m²');
 });
@@ -178,7 +178,7 @@ test('the online basemap shows required attribution with usable tiles', async ({
       body: Buffer.from([0x1a, 12, 0x0a, 5, 0x77, 0x61, 0x74, 0x65, 0x72, 0x28, 0x80, 0x20, 0x78, 2]),
     }),
   );
-  await page.goto('/#fixture=R1');
+  await page.goto('./#fixture=R1');
   await expect(page.getByTestId('map')).toHaveAttribute('data-basemap', 'openfreemap');
   await expect(page.getByRole('link', { name: '© OpenMapTiles' })).toBeAttached();
   await expect(page.getByTestId('gfa-max')).toHaveText('12000.00 m²');
@@ -193,7 +193,7 @@ test('blocked OpenFreeMap tiles restore the local site map and keep the editing 
     blocked++;
     return route.abort('internetdisconnected');
   });
-  await page.goto('/#fixture=L1');
+  await page.goto('./#fixture=L1');
   await expect.poll(() => blocked).toBeGreaterThan(0);
   await expect(page.getByTestId('map')).toHaveAttribute('data-basemap', 'local');
   expect(

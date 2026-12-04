@@ -79,7 +79,7 @@ export function SourcesAbout({ attribution }: { attribution: SiteData['attributi
     <details className="panel-section about">
       <summary>Sources and model scope</summary>
       <p>
-        {pack.pack.title} · version {pack.pack.version}
+        {pack.pack.title} · version {pack.pack.version} · build {__BUILD_DATE__}
       </p>
       <p>
         Concept feasibility for plots in {pack.pack.zone}. Unread ordinances are flagged. Structure, interior

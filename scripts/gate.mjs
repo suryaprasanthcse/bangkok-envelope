@@ -20,6 +20,7 @@ const run = (label, cmd, args, env = {}) => {
 };
 
 const steps = [];
+if (n === '8') steps.push(['release build, preview and secret scan', 'node', ['scripts/release-gate.mjs']]);
 const unitDir = `tests/gate${n}`;
 if (existsSync(unitDir)) {
   const files = readdirSync(unitDir);

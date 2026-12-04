@@ -257,3 +257,11 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Reason: the regulations, concept quantities and data gaps need to be distinguishable during a client review.
 - Basis: A for layout and test wiring, made by Codex, pending owner review. The owner approved the test dependency.
 - Revisit if: additional ordinance geometries, status metadata or accessibility requirements are added.
+
+**D-040 · Verify the static release at the root and a mounted path.** (4 Dec 09:22, P8)
+- Run the same browser scenarios against preview builds at `/` and `/test-base/`. Keep the root deployable build in `dist/` and the subpath test build in the ignored workspace cache.
+- Check the source and built files for credential patterns without reading dotenv files or echoing matched content. The build takes the mount path from the process option.
+- Document source-code copyright with rights reserved and preserve the separately attributed third-party terms.
+- Reason: verify the user can hand over the same app on the chosen static host and preserve the existing publication permissions.
+- Basis: A for release wiring and documentation, D-025, D-038 and PLAN P8. Made by Codex, pending owner review.
+- Revisit if: the owner selects a different license or host mount path.

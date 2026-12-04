@@ -15,7 +15,7 @@ const step = (label, ok) => {
 step('lint', sh('npx', ['eslint', '.']));
 step('typecheck', sh('npx', ['tsc', '-b', '--noEmit']));
 for (let n = 0; n <= 8; n++) {
-  if (!existsSync(`tests/gate${n}`) && !existsSync(`e2e/gate${n}`)) continue;
+  if (n !== 8 && !existsSync(`tests/gate${n}`) && !existsSync(`e2e/gate${n}`)) continue;
   step(`G${n}`, sh('node', ['scripts/gate.mjs', String(n)]));
 }
 console.log(`\ncheck GREEN: ${out.join(' · ')}`);
