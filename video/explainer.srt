@@ -1,0 +1,192 @@
+1
+00:00:00,000 --> 00:00:07,000
+Before hiring an architect, what can fit on this Bangkok plot?
+
+2
+00:00:07,000 --> 00:00:14,000
+How much floor area, how tall, and what shape?
+
+3
+00:00:14,000 --> 00:00:21,000
+The answers are spread across Thai planning and building rules.
+
+4
+00:00:21,000 --> 00:00:26,000
+FAR · total floor area ÷ plot area
+
+5
+00:00:26,000 --> 00:00:31,000
+Open space · plot area free of building cover
+
+6
+00:00:31,000 --> 00:00:36,000
+Setback · the required gap from a reference line
+
+7
+00:00:36,000 --> 00:00:41,000
+Height plane · twice the distance to the far road edge
+
+8
+00:00:41,000 --> 00:00:46,000
+High-rise trigger · 23 m or higher to the roof deck
+
+9
+00:00:46,000 --> 00:00:51,000
+Envelope · the space a building can occupy under modelled rules
+
+10
+00:00:51,000 --> 00:00:58,000
+Bangkok Comprehensive Plan · 2013, amended in 2026
+
+11
+00:00:58,000 --> 00:01:05,000
+Khlong San · ย.8-18 demo site · base FAR 6
+
+12
+00:01:05,000 --> 00:01:12,000
+Condo size follows the limits. Offices add road-width tiers.
+
+13
+00:01:12,000 --> 00:01:19,000
+One YAML pack holds 36 rules and assumptions.
+
+14
+00:01:19,000 --> 00:01:26,000
+The quote check matches supplied Thai excerpts against extracted sources.
+
+15
+00:01:26,000 --> 00:01:33,000
+V · verified. I · inferred. A · assumed. Helpers read compiled values.
+
+16
+00:01:33,000 --> 00:01:36,000
+E0 · Start with the plot prism.
+
+17
+00:01:36,000 --> 00:01:39,000
+E1 · Remove applicable no-build strips.
+
+18
+00:01:39,000 --> 00:01:42,000
+E2 · Move back from the road.
+
+19
+00:01:42,000 --> 00:01:45,000
+E3 · Inset the sides and rear.
+
+20
+00:01:45,000 --> 00:01:48,000
+E4 · Apply the regime’s height cap where relevant.
+
+21
+00:01:48,000 --> 00:01:51,000
+E5 · Slice under the road height plane.
+
+22
+00:01:51,000 --> 00:01:54,000
+E6 · Apply applicable special-area caps.
+
+23
+00:01:54,000 --> 00:01:57,000
+E7 · Overlay floor-area and coverage limits.
+
+24
+00:01:57,000 --> 00:02:00,000
+E8 · Read the final envelope and floor slices.
+
+25
+00:02:00,000 --> 00:02:04,000
+Drag a plot corner. The envelope updates live.
+
+26
+00:02:04,000 --> 00:02:08,000
+Try a narrower road. The high-rise option drops out.
+
+27
+00:02:08,000 --> 00:02:12,000
+Switch from condo to office. The office tier can bind.
+
+28
+00:02:12,000 --> 00:02:16,000
+Step through the cuts on the actual site.
+
+29
+00:02:16,000 --> 00:02:20,000
+FAR 6 × plot area = base floor-area limit.
+
+30
+00:02:20,000 --> 00:02:24,000
+Open a concept and show its massing.
+
+31
+00:02:24,000 --> 00:02:28,000
+Switch to a second concept and compare the floor areas.
+
+32
+00:02:28,000 --> 00:02:32,000
+Read pass/fail results, citations and status on each check.
+
+33
+00:02:32,000 --> 00:02:39,000
+Research and planning came before implementation.
+
+34
+00:02:39,000 --> 00:02:46,000
+Claude built P0–P3. Codex built P4–P8.
+
+35
+00:02:46,000 --> 00:02:53,000
+Gates used hand-calculated rectangle and L-shape fixtures. One writer worked at a time.
+
+36
+00:02:53,000 --> 00:02:56,500
+Office open space includes a 10% plot-area minimum.
+
+37
+00:02:56,500 --> 00:03:00,000
+Setbacks distinguish the road centreline from its edge.
+
+38
+00:03:00,000 --> 00:03:03,500
+The riverside strip applies there. Its caps remain provisional (I).
+
+39
+00:03:03,500 --> 00:03:07,000
+Checker review caught omitted access conditions in clause 52(6).
+
+40
+00:03:07,000 --> 00:03:10,500
+Checklist labels now use the weakest rule status.
+
+41
+00:03:10,500 --> 00:03:14,000
+One area format keeps the FAR arithmetic readable.
+
+42
+00:03:14,000 --> 00:03:17,500
+Implausible road widths stop the calculation.
+
+43
+00:03:17,500 --> 00:03:21,000
+A corner-plot regression test catches setbacks edge by edge.
+
+44
+00:03:21,000 --> 00:03:26,250
+Parking counts toward FAR by inference (I).
+
+45
+00:03:26,250 --> 00:03:31,500
+Next: read the gazette text and replace provisional riverside caps.
+
+46
+00:03:31,500 --> 00:03:36,750
+Unread special ordinances produce overlap warnings.
+
+47
+00:03:36,750 --> 00:03:42,000
+Feasibility only. Structure, internal fire systems and lifts remain outside scope.
+
+48
+00:03:42,000 --> 00:03:52,000
+Live tool · https://bangkok-envelope.netlify.app
+Source · https://github.com/suryaprasanthcse/bangkok-envelope

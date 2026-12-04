@@ -16,6 +16,7 @@ BRIEF-FULL.md
 # Build and test output
 node_modules/
 dist/
+video/out/
 test-results/
 playwright-report/
 *.tsbuildinfo
