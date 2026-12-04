@@ -599,6 +599,32 @@ thead th:last-child {
   margin-top: 6px;
   padding-top: 4px;
   border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.rule-basis {
+  flex-basis: 100%;
+  order: 2;
+}
+.edge-table {
+  width: 100%;
+  margin: 4px 0;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.edge-table caption {
+  color: var(--muted);
+  text-align: left;
+}
+.edge-table th,
+.edge-table td {
+  padding: 1px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.edge-table th:first-child,
+.edge-table td:nth-child(2) {
+  text-align: left;
 }
 .about ul {
   margin-bottom: 0;
@@ -646,4 +672,16 @@ thead th:last-child {
     grid-column: 2;
     justify-self: start;
   }
+}
+
+.field-help,
+.field-warning {
+  display: block;
+  margin: -2px 0 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.field-warning {
+  color: #a1260d;
+  font-weight: 600;
 }

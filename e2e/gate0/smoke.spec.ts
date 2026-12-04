@@ -1,6 +1,7 @@
 // G0.3: smoke test. The page loads, the map canvas is non-empty, the worker returns
 // the spike geometry, the editable polygon exists, and there are no console errors.
 import { expect, test } from '@playwright/test';
+import { parseDisplayed } from '../../src/format';
 
 test('P0 skeleton loads with map, box, polygon and worker geometry', async ({ page }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ json: {} }));
@@ -25,7 +26,7 @@ test('P0 skeleton loads with map, box, polygon and worker geometry', async ({ pa
 
   // Terra Draw polygon: R1 placed at the site origin keeps 2,000 m².
   await expect(page.getByTestId('plot-area')).toHaveText(/^\d/);
-  const plot = parseFloat((await page.getByTestId('plot-area').textContent()) ?? '');
+  const plot = parseDisplayed((await page.getByTestId('plot-area').textContent()) ?? '');
   expect(Math.abs(plot - 2000) / 2000).toBeLessThan(1e-4);
 
   // Let the map draw, then check the canvas is not blank (count distinct colours).

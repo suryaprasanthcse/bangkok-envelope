@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { formatArea, formatLength, formatVolume } from './format';
+import { inputBounds, rowWidthProblem } from './engine/assumptions';
 import type { EdgeTag, PlotInput, Road, SiteContext } from './engine/types';
 import { pointSegmentDistance, ringSegments } from './geo/polygon';
 import { toLonLat, type Vec2 } from './geo/projection';
@@ -429,14 +431,25 @@ export function App() {
                       <input
                         data-testid="road-width"
                         type="number"
-                        min="0.1"
+                        min={inputBounds.rowWidth.min}
+                        max={inputBounds.rowWidth.max}
                         step="0.1"
+                        aria-describedby="road-width-help"
                         value={road.rowWidth ?? ''}
                         onChange={(e) =>
                           editRoad({ rowWidth: e.target.value === '' ? null : e.target.valueAsNumber })
                         }
                       />
                     </label>
+                    {rowWidthProblem(road.name, road.rowWidth) ? (
+                      <small id="road-width-help" className="field-warning" data-testid="road-width-warning">
+                        {rowWidthProblem(road.name, road.rowWidth)}
+                      </small>
+                    ) : (
+                      <small id="road-width-help" className="field-help">
+                        Right-of-way width, {inputBounds.rowWidth.min}–{inputBounds.rowWidth.max} m.
+                      </small>
+                    )}
                     <label className="checkbox">
                       <input
                         type="checkbox"
@@ -473,35 +486,41 @@ export function App() {
                   <dl className="metrics">
                     <div className="primary-metric">
                       <dt>Maximum floor area</dt>
-                      <dd data-testid="gfa-max">{envelope.limits.gfaMax.toFixed(2)} m²</dd>
+                      <dd data-testid="gfa-max">{formatArea(envelope.limits.gfaMax)}</dd>
                       <small data-testid="gfa-binding">{envelope.limits.gfaBinding}</small>
+                      <small data-testid="gfa-equation">
+                        FAR {Number(envelope.limits.far.toFixed(4))} × plot {formatArea(envelope.plotArea)} ={' '}
+                        {formatArea(envelope.limits.far * envelope.plotArea)}
+                      </small>
                       <span className="metric-rule">{envelope.limits.gfaRule}</span>
                     </div>
                     <div>
                       <dt>Maximum height</dt>
-                      <dd data-testid="maximum-height">{envelope.limits.heightMax.toFixed(2)} m</dd>
+                      <dd data-testid="maximum-height">{formatLength(envelope.limits.heightMax)}</dd>
                       <span className="metric-rule">
                         {steps?.find((item) => item.id === 'E6')?.ruleIds.join(', ') || 'B3 · B6'}
                       </span>
                     </div>
                     <div>
                       <dt>Envelope footprint</dt>
-                      <dd data-testid="footprint-area">{regime?.steps[8].footprintArea.toFixed(2)} m²</dd>
+                      <dd data-testid="footprint-area">
+                        {regime ? formatArea(regime.steps[8].footprintArea) : '—'}
+                      </dd>
                       <span className="metric-rule">E8</span>
                     </div>
                     <div>
                       <dt>Plot area</dt>
-                      <dd data-testid="plot-area">{envelope.plotArea.toFixed(1)} m²</dd>
+                      <dd data-testid="plot-area">{formatArea(envelope.plotArea)}</dd>
                       <span className="metric-rule">Survey input</span>
                     </div>
                     <div>
                       <dt>Coverage limit</dt>
-                      <dd>{envelope.limits.coverageMax.toFixed(2)} m²</dd>
+                      <dd>{formatArea(envelope.limits.coverageMax)}</dd>
                       <span className="metric-rule">Z2 · B10</span>
                     </div>
                     <div>
                       <dt>Required open space</dt>
-                      <dd>{envelope.limits.openSpaceReq.toFixed(2)} m²</dd>
+                      <dd>{formatArea(envelope.limits.openSpaceReq)}</dd>
                       <span className="metric-rule">Z2 · B10</span>
                     </div>
                     <div>
@@ -512,7 +531,7 @@ export function App() {
                     {latest?.site.officeTier !== null && latest?.site.officeTier !== undefined && (
                       <div>
                         <dt>Office zoning tier</dt>
-                        <dd data-testid="office-tier">{latest.site.officeTier.toFixed(2)} m²</dd>
+                        <dd data-testid="office-tier">{formatArea(latest.site.officeTier)}</dd>
                         <span className="metric-rule">
                           {envelope.nearStation
                             ? 'Operating station exception · Z8'
@@ -554,15 +573,15 @@ export function App() {
                     {!!step.ruleIds.length && <small>{step.ruleIds.join(' · ')}</small>}
                     {step.removedVolume > 0 && (
                       <small>
-                        {step.removedArea.toFixed(2)} m² removed at ground · {step.removedVolume.toFixed(2)}{' '}
-                        m³ removed
+                        {formatArea(step.removedArea)} removed at ground · {formatVolume(step.removedVolume)}{' '}
+                        removed
                       </small>
                     )}
                     {step.id === 'E7' &&
                       regime?.farFillHeight !== null &&
                       regime?.farFillHeight !== undefined && (
                         <small>
-                          Illustrative floor-area fill height: {regime.farFillHeight.toFixed(2)} m ·{' '}
+                          Illustrative floor-area fill height: {formatLength(regime.farFillHeight)} ·{' '}
                           {regime.limits.gfaRule}
                         </small>
                       )}

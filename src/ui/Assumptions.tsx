@@ -1,4 +1,5 @@
 import { designDefaults, type DesignOptions } from '../engine/assumptions';
+import { formatArea } from '../format';
 import { candidateFloorHeight } from '../engine/limits';
 import type { PlotInput } from '../engine/types';
 import { rule } from '../rules/helpers';
@@ -95,7 +96,7 @@ export function Assumptions({ input, onEdit }: { input: PlotInput; onEdit: (opti
           }}
         />
       </label>
-      <p>Parking uses {module} m² gross per space under the concept module.</p>
+      <p>Parking uses {formatArea(module)} gross per space under the concept module.</p>
       <label className="check-control">
         <input
           type="checkbox"

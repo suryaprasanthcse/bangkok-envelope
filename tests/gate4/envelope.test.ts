@@ -13,6 +13,7 @@ import { L1, R1 } from '../../src/geo/fixtures';
 import { loadManifold, type ManifoldToplevel } from '../../src/geo/manifold';
 import { ringArea, signedArea } from '../../src/geo/polygon';
 import type { Vec2 } from '../../src/geo/projection';
+import { rowWidthProblem } from '../../src/engine/assumptions';
 
 let wasm: ManifoldToplevel;
 beforeAll(async () => {
@@ -404,5 +405,24 @@ describe('G4 geometry invariants and performance', () => {
     const p95 = times[Math.ceil(times.length * 0.95) - 1];
     console.info(`Phase A p95: ${p95.toFixed(2)} ms`);
     expect(p95).toBeLessThan(30);
+  });
+});
+
+describe('road width plausibility (D-041)', () => {
+  it('refuses ROW widths outside 1–100 m and accepts the bounds', async () => {
+    const wasm = await loadManifold();
+    const input = plot(R1, 30);
+    for (const w of [0.5, 150, 0, -3, Number.NaN]) {
+      input.roads[0].rowWidth = w;
+      expect(rowWidthProblem('Road A', w)).not.toBeNull();
+      expect(() => buildEnvelope(wasm, input)).toThrow(/Road A/);
+    }
+    for (const w of [1, 100]) {
+      input.roads[0].rowWidth = w;
+      expect(rowWidthProblem('Road A', w)).toBeNull();
+      expect(buildEnvelope(wasm, input).limits.gfaMax).toBeGreaterThan(0);
+    }
+    input.roads[0].rowWidth = 150;
+    expect(() => buildEnvelope(wasm, input)).toThrow('must be between 1 and 100 m (entered 150 m)');
   });
 });

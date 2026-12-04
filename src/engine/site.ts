@@ -1,3 +1,4 @@
+import { rowWidthProblem } from './assumptions';
 import {
   dot,
   GEOMETRY_EPSILON,
@@ -71,7 +72,8 @@ export function frontages(roads: Road[], edges: PlotEdge[]): Frontage[] {
     const road = byId.get(id);
     if (!road) throw new Error(`No road data for edge tagged ${id}`);
     const w = road.rowWidth;
-    if (w === null || !Number.isFinite(w) || w <= 0) throw new Error(`Enter a ROW width for ${road.name}`);
+    const problem = rowWidthProblem(road.name, w);
+    if (problem || w === null) throw new Error(problem ?? `Enter a ROW width for ${road.name}`);
     const planned = road.plannedRowLine && lineSegments(road.plannedRowLine);
     const rowEdges = planned?.length
       ? planned.map((segment) => {

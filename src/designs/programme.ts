@@ -2,7 +2,7 @@ import { designDefaults } from '../engine/assumptions';
 import type { PlotInput } from '../engine/types';
 import type { ManifoldToplevel } from '../geo/manifold';
 import { floorGeometry } from '../geo/massing';
-import { ringArea } from '../geo/polygon';
+import { areaForLimits, ringArea } from '../geo/polygon';
 import {
   isLargeForParking,
   officeParkingAtGfa,
@@ -36,7 +36,7 @@ export function designTotals(wasm: ManifoldToplevel, input: PlotInput, design: D
     byUse[floor.use] += measured.areas[i];
   });
   const gfa = measured.areas.reduce((sum, area) => sum + area, 0);
-  const plotArea = ringArea(input.ring);
+  const plotArea = areaForLimits(ringArea(input.ring));
   const netArea =
     (byUse.residential + byUse.office) * (design.efficiency ?? designDefaults.efficiency[input.type]);
   const unitArea = design.unitArea ?? designDefaults.unitArea;

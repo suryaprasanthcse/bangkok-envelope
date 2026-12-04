@@ -14,7 +14,15 @@ import {
   routeCrossing,
   takeArea,
 } from '../geo/massing';
-import { dot, ringSegments, segmentLength, signedArea, subtract, unitDirection } from '../geo/polygon';
+import {
+  areaForLimits,
+  dot,
+  ringSegments,
+  segmentLength,
+  signedArea,
+  subtract,
+  unitDirection,
+} from '../geo/polygon';
 import type { Vec2 } from '../geo/projection';
 import { offsetToArea, sectionRings, withGeometry } from '../geo/sections';
 import { openSpaceReq, permeableReq, regimeMaxHeight, rule, type Regime } from '../rules/helpers';
@@ -287,7 +295,12 @@ function buildConcept(
     }
     const largest = Math.max(0, ...above.map(({ shape }) => shape.area()));
     const needed = permeableReq(
-      openSpaceReq({ type: input.type, gfa: total, plotArea: plot.area(), largestFloor: largest }),
+      openSpaceReq({
+        type: input.type,
+        gfa: total,
+        plotArea: areaForLimits(plot.area()),
+        largestFloor: largest,
+      }),
     );
     const planting = own(takeArea(wasm, eligiblePlanting, needed, inward));
     const publicWayAccess = accessToFacade(

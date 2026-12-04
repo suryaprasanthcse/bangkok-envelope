@@ -7,6 +7,7 @@ import { L1, R1 } from '../../src/geo/fixtures';
 import { pointInPolygon } from '../../src/geo/polygon';
 import { toLocal, toLonLat, type Vec2 } from '../../src/geo/projection';
 import type {} from '../../src/map/test-hooks';
+import { parseDisplayed as num } from '../../src/format';
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ json: {} }));
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 async function ready(page: Page) {
   await page.goto('./#fixture=R1');
-  await expect(page.getByTestId('gfa-max')).toHaveText('12000.00 m²');
+  await expect(page.getByTestId('gfa-max')).toHaveText('12,000.00 m²');
   await expect(page.getByTestId('map')).toHaveAttribute('data-draw-ready', 'true');
   await page.waitForFunction(() => !!window.__envelopeFixture?.projectVertex(0));
 }
@@ -108,8 +109,8 @@ test('drawing L1 by clicking plot corners shows the soi envelope', async ({ page
   await expect.poll(() => page.evaluate(() => window.__envelopeFixture!.ring().length)).toBe(6);
   await page.getByLabel('Edge category').selectOption('road');
   await page.getByTestId('road-width').fill('6');
-  await expect(page.getByTestId('gfa-max')).toHaveText('9999.99 m²');
-  const footprint = parseFloat(await page.getByTestId('footprint-area').innerText());
+  await expect(page.getByTestId('gfa-max')).toHaveText('9,999.99 m²');
+  const footprint = num(await page.getByTestId('footprint-area').innerText());
   expect(Math.abs(footprint - 2017.93) / 2017.93).toBeLessThan(0.005);
   const overview = toLonLat([origin[0] + 29, origin[1] + 28]);
   await page.evaluate((center) => {
@@ -151,7 +152,7 @@ test('Taksin and Krung Thonburi warnings follow their geography', async ({ page 
   await centerMap(page, taksin);
   await expect(page.getByTestId('taksin-warning')).toContainText('17 m cap');
   await expect(page.getByTestId('outside-zone-warning')).toBeVisible();
-  expect(parseFloat(await page.getByTestId('maximum-height').innerText())).toBeLessThanOrEqual(17.05);
+  expect(num(await page.getByTestId('maximum-height').innerText())).toBeLessThanOrEqual(17.05);
   await picture(page, info, 'taksin-and-outside-zone');
   const krung = interior((p) => p.code === '6.23', [100.5039, 13.7209]);
   const [kx, ky] = toLocal(krung);
@@ -183,14 +184,14 @@ test('office zoning tier follows the 500 m platform exception', async ({ page },
     ],
   };
   await place(page, at([x, y], 6, 'office'), station);
-  await expect(page.getByTestId('office-tier')).toHaveText('1000.00 m²');
+  await expect(page.getByTestId('office-tier')).toHaveText('1,000.00 m²');
   await page.getByRole('button', { name: 'Designs', exact: true }).click();
   await expect(page.getByTestId('eia-status')).toContainText('Below thresholds');
   await picture(page, info, 'office-600m');
   await page.getByRole('button', { name: 'Site & envelope', exact: true }).click();
   await place(page, at([x + 101, y], 6, 'office'), station);
-  await expect(page.getByTestId('office-tier')).toHaveText('10000.00 m²');
-  await expect(page.getByTestId('gfa-max')).toHaveText('9999.99 m²');
+  await expect(page.getByTestId('office-tier')).toHaveText('10,000.00 m²');
+  await expect(page.getByTestId('gfa-max')).toHaveText('9,999.99 m²');
   await picture(page, info, 'office-499m');
 });
 
@@ -213,7 +214,9 @@ test('design totals, clauses, statuses and EIA are visible and the tablet view p
   await expect(page.getByTestId('eia-status')).toContainText('Triggered');
   await page.getByLabel('Show this design in 3D').check();
   await page.getByText('Floor areas by use', { exact: true }).click();
-  await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.getByRole('table', { name: /Concept floor programme/ })).toBeVisible();
+  await expect(page.getByTestId('edges-road-setback')).toContainText('Edge 1');
+  await expect(page.getByTestId('check-basis').first()).toContainText(/Depends on/);
   await picture(page, info, 'designs-and-checklist');
   await page.setViewportSize({ width: 768, height: 900 });
   await page.addScriptTag({ content: axe.source });

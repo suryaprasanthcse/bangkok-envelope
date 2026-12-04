@@ -255,7 +255,7 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Keep measured values and citations with each checklist result. Identify unread applicable ordinances or switched-off provisional limits as “not checked” with the reason.
 - Add the owner-approved `axe-core` development dependency to scan the three panels in the browser scenario gate.
 - Reason: the regulations, concept quantities and data gaps need to be distinguishable during a client review.
-- Basis: A for layout and test wiring, made by Codex, pending owner review. The owner approved the test dependency.
+- Basis: A for layout and test wiring, made by Codex. **Owner-approved** (4 Dec 11:03), including the test dependency.
 - Revisit if: additional ordinance geometries, status metadata or accessibility requirements are added.
 
 **D-040 · Verify the static release at the root and a mounted path.** (4 Dec 09:22, P8)
@@ -263,5 +263,23 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Check the source and built files for credential patterns without reading dotenv files or echoing matched content. The build takes the mount path from the process option.
 - Document source-code copyright with rights reserved and preserve the separately attributed third-party terms.
 - Reason: verify the user can hand over the same app on the chosen static host and preserve the existing publication permissions.
-- Basis: A for release wiring and documentation, D-025, D-038 and PLAN P8. Made by Codex, pending owner review.
+- Basis: A for release wiring and documentation, D-025, D-038 and PLAN P8. Made by Codex. **Owner-approved** (4 Dec 11:03): the original source code and project documentation are "all rights reserved" (LICENSE); third-party attributions (ATTRIBUTION.md, public/data/ATTRIBUTION.json) are unchanged.
 - Revisit if: the owner selects a different license or host mount path.
+
+**D-041 · Road ROW widths outside 1–100 m are refused as input errors.** (4 Dec 11:14, P8 follow-up)
+- The engine computes no envelope, the road-width field shows an inline warning and the page shows the same message as an alert, exactly as for a missing, zero or negative width. Bounds live in `src/engine/assumptions.ts` (`inputBounds`); they are plausibility checks, not legal numbers.
+- Reason: a typo such as 300 m would otherwise produce a confident but meaningless envelope. The owner asked for this check and gave 1–100 m as the example range; the widest road near the site is about 80 m.
+- Basis: A. Owner-directed.
+- Revisit if: the tool is used where a wider right-of-way is real.
+
+**D-042 · The plot area used for every limit is the measured area floored to 0.01 m², and all areas display with thousands separators and two decimals.** (4 Dec 11:14, P8 follow-up)
+- Engine (FAR cap, open space, coverage), checker and design totals all use `areaForLimits()` (`src/geo/polygon.ts`). The Site panel shows "FAR 6 × plot 2,000.04 m² = 12,000.24 m²", so the displayed cap equals FAR × the displayed plot area. One formatter (`src/format.ts`) serves every panel and the checklist.
+- Reason: rounding the plot area down is the conservative direction (at most 0.06 m² of floor area less at FAR 6), and it removes the visible mismatch between the panels.
+- Basis: A. Owner-directed.
+- Revisit if: a surveyed plot area is supplied (then use it as given).
+
+**D-043 · A checklist line's status is the weakest status of every rule its result depends on, and setbacks are reported per edge.** (4 Dec 11:14, P8 follow-up)
+- Each check lists all rules it uses (`ruleIds`, shown as "Depends on …"). Any check comparing total floor area also depends on B11 and B13 (parking counted, inferred), so it can never show V. For example, "Total floor area including parking" is I; open space and parking are A (D-004, D-011); side and rear setbacks are A (D-032).
+- Road, side/rear, water and high-rise ring setbacks are measured edge by edge, each against its own requirement. The checklist shows a table (edge number as in the UI, side, measured, required, result); the headline value is the governing edge. Previously the road check compared the smallest distance with the smallest requirement, which could pass a building too close to a narrower road on a corner plot.
+- Basis: V for the method; the statuses come from the rules pack. Owner-directed.
+- Revisit if: a rule's status changes in the rules pack (the checklist follows automatically).

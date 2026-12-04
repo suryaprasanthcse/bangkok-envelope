@@ -1,4 +1,5 @@
 import type { CrossSection } from 'manifold-3d';
+import { formatLength } from '../format';
 import type { AccessStrip, Floor } from '../designs/types';
 import { frontages, plotEdges, type Frontage, type FrontageSegment } from '../engine/site';
 import type { PlotInput, Polygon } from '../engine/types';
@@ -269,9 +270,9 @@ export function checkPublicWay(
       'Public-way frontage',
       onWay || exempt || !fallback ? 'pass' : 'info',
       onWay ? 'on a public way' : exempt ? 'residential exemption' : 'uses fallback',
-      `Wall > ${minimumFacing.toFixed(2)} m and within ${b16.maxDistanceFromRoad} m of the public way`,
+      `Wall > ${formatLength(minimumFacing)} and within ${formatLength(b16.maxDistanceFromRoad)} of the public way`,
       '',
-      facing ? `Measured ${facing.length.toFixed(2)} m of qualifying wall.` : undefined,
+      facing ? `Measured ${formatLength(facing.length)} of qualifying wall.` : undefined,
     ),
   };
   if (input.type === 'office') {
@@ -324,7 +325,7 @@ export function checkPublicWay(
   const { continuousPerimeter, accessRoadWidth, underBuildingClearHeight, tallerStoreysOver } = b16.fallback;
   const threshold = (perimeter * continuousPerimeter.numerator) / continuousPerimeter.denominator;
   const width = storeys > tallerStoreysOver ? b16.frontSpaceOver3Storeys : b16.frontSpace;
-  const openLimit = `≥ ${threshold.toFixed(2)} m continuous at ≥ ${width} m wide`;
+  const openLimit = `≥ ${formatLength(threshold)} continuous at ≥ ${formatLength(width)} wide`;
   const accessLimit = `≥ ${accessRoadWidth} m wide, ≥ ${underBuildingClearHeight} m clear under any building`;
   if (!openSpace || !front.length || !walls.length) {
     const reason = 'The front open-space polygon, building boundary or tagged frontage is missing.';

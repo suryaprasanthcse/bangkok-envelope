@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: free
+LOCK: Claude (build session) · P8 follow-up · since 2026-12-04 11:03 IST
 ```
 
 Only one agent writes to the repo at a time.

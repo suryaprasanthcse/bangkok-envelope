@@ -113,3 +113,12 @@ export function projectionSpan(points: readonly Vec2[], axis: Vec2): number {
   }
   return high - low;
 }
+
+/**
+ * Plot area used for every limit (FAR cap, open space, coverage): the measured area floored to 0.01 m².
+ * Flooring is the conservative direction, and it makes the displayed cap equal FAR × the displayed plot area.
+ * The 1e-4 term absorbs floating-point noise (e.g. 1,999.99999999 m² for an exact 2,000 m² plot).
+ */
+export function areaForLimits(area: number): number {
+  return Math.floor(area * 100 + 1e-4) / 100;
+}

@@ -92,6 +92,8 @@ export interface Step {
 }
 
 export interface Limits {
+  /** FAR applied (Z1, with the opt-in Z11 bonus when chosen); gfaMax = far × plotArea when FAR binds */
+  far: number;
   gfaMax: number;
   gfaBinding: 'FAR' | 'office tier' | 'extra-large threshold' | 'road access' | 'high-rise FAR';
   gfaRule: RuleId;

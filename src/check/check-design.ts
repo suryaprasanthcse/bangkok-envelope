@@ -7,6 +7,7 @@ import type { HeightPlan, PlotInput, SiteContext } from '../engine/types';
 import type { ManifoldToplevel } from '../geo/manifold';
 import { floorGeometry, footprintOf, routeCrossing, sectionCovers } from '../geo/massing';
 import {
+  areaForLimits,
   dot,
   lineSegments,
   projectionSpan,
@@ -36,7 +37,9 @@ import {
   waterSetback,
 } from '../rules/helpers';
 import { checkPublicWay, verifyAccess } from './public-way';
-import { item, type CheckItem } from './result';
+import { formatArea, formatLength } from '../format';
+import { item, type CheckItem, type EdgeMeasurement } from './result';
+import type { RuleId } from '../rules/types';
 
 const AREA_TOLERANCE = 0.01; // BLUEPRINT §6
 const HEIGHT_TOLERANCE = 0.05; // BLUEPRINT §5
@@ -176,15 +179,66 @@ export function checkDesign(
   const basePlan = heightPlan(input, site);
   const plan = heightPlan(input, site, aboveFootprint.flat());
   const items: CheckItem[] = [];
+  // Total floor area includes parking floors only under the inferred B13 treatment (D-011), so every check that
+  // compares total floor area depends on B13 as well as the floor-area definition (B11).
+  const GFA_RULES: RuleId[] = ['B11', 'B13'];
+  const hrRules: RuleId[] = limitRegime === 'HR' ? ['B7'] : [];
+  const roadNormals = front.flatMap(({ rowEdges }) => rowEdges.map(({ inward }) => inward));
+  /** 1-based plot edge number (as in the UI); planned ROW lines map to the plot edge they replace. */
+  const edgeNumber = (segment: Segment) => {
+    const exact = edges.findIndex(
+      ({ a, b }) =>
+        a[0] === segment.a[0] && a[1] === segment.a[1] && b[0] === segment.b[0] && b[1] === segment.b[1],
+    );
+    if (exact >= 0) return exact + 1;
+    let best = 0;
+    for (let i = 1; i < edges.length; i++)
+      if (segmentDistance(segment, edges[i]) < segmentDistance(segment, edges[best])) best = i;
+    return best + 1;
+  };
+  /** A non-road edge facing away from a road edge is the rear; the rest are sides. */
+  const sideOf = (edge: (typeof edges)[number]): EdgeMeasurement['side'] =>
+    edge.tag.kind === 'water'
+      ? 'water'
+      : edge.tag.kind === 'road'
+        ? 'road'
+        : roadNormals.some((n) => dot(n, edge.inward) < -0.7)
+          ? 'rear'
+          : 'side';
+  const sideNames: Record<EdgeMeasurement['side'], string> = {
+    road: 'road side',
+    side: 'side',
+    rear: 'rear',
+    water: 'water side',
+  };
+  /** Per-edge clearances and the governing edge (least margin over its own requirement). */
+  const perEdge = (rows: Omit<EdgeMeasurement, 'pass'>[]) => {
+    const measuredRows = rows.map((row) => ({
+      ...row,
+      pass: row.measured + DISTANCE_TOLERANCE >= row.required,
+    }));
+    const governing = measuredRows.reduce<EdgeMeasurement | undefined>(
+      (worst, row) => (!worst || row.measured - row.required < worst.measured - worst.required ? row : worst),
+      undefined,
+    );
+    return {
+      rows: measuredRows,
+      governing,
+      reason: governing
+        ? `Measured per edge. Governing: Edge ${governing.edge} (${sideNames[governing.side]}).`
+        : undefined,
+    };
+  };
 
   return withGeometry((own) => {
     const plot = own(new wasm.CrossSection([input.ring], 'EvenOdd'));
     const building = own(new wasm.CrossSection(footprint, 'EvenOdd'));
     const above = own(new wasm.CrossSection(aboveFootprint, 'EvenOdd'));
     const rain = input.options?.rainwaterVolume;
-    const far = rain === undefined ? rule('Z1').params.far : farBonusRain(plot.area(), rain);
-    const farCap = far * plot.area();
-    const requiredOpen = openSpaceReq({ type: input.type, gfa, plotArea: plot.area(), largestFloor });
+    const plotArea = areaForLimits(plot.area());
+    const far = rain === undefined ? rule('Z1').params.far : farBonusRain(plotArea, rain);
+    const farCap = far * plotArea;
+    const requiredOpen = openSpaceReq({ type: input.type, gfa, plotArea, largestFloor });
     const planting = own(new wasm.CrossSection(design.planting, 'EvenOdd'));
     const fireWidth = rule('B7').params.fireLaneWidth;
     const lane = appliesHR
@@ -225,7 +279,7 @@ export function checkDesign(
       ),
       item(
         'far',
-        'Z1',
+        ['Z1', ...GFA_RULES, ...(rain === undefined ? [] : (['Z11'] as RuleId[]))],
         'Total floor area including parking',
         gfa <= farCap + AREA_TOLERANCE,
         gfa,
@@ -248,12 +302,12 @@ export function checkDesign(
         'Building within plot',
         sectionCovers(plot, building),
         measured.coverage,
-        plot.area(),
+        plotArea,
         'm²',
       ),
       item(
         'open-space',
-        'Z2',
+        ['Z2', 'B10', ...GFA_RULES],
         'Uncovered open space',
         open.area() + AREA_TOLERANCE >= requiredOpen,
         open.area(),
@@ -262,7 +316,7 @@ export function checkDesign(
       ),
       item(
         'planting',
-        'Z2',
+        ['Z2', 'B10', ...(lane ? (['B7'] as RuleId[]) : [])],
         'Permeable planting outside fire access',
         planting.area() + AREA_TOLERANCE >= permeableReq(requiredOpen) &&
           sectionCovers(plantingAllowed, planting),
@@ -272,7 +326,7 @@ export function checkDesign(
       ),
       item(
         'parking',
-        'B12',
+        ['B12', 'P1', ...GFA_RULES],
         'Allocated parking spaces',
         parkingAllocated >= parkingRequired,
         parkingAllocated,
@@ -288,7 +342,7 @@ export function checkDesign(
       items.push(
         item(
           'office-tier',
-          'Z4',
+          ['Z4', 'Z7', ...(nearStation ? (['Z8'] as RuleId[]) : []), ...GFA_RULES],
           'Office operating area including parking',
           gfa <= cap + AREA_TOLERANCE,
           gfa,
@@ -298,58 +352,82 @@ export function checkDesign(
         ),
       );
     }
-    const roadClearances = front.flatMap((f) =>
-      f.rowEdges.map((edge) => ({
-        measured: minDistance(edge),
-        required: Math.max(roadSetback(f.w, roadClassFor(limitRegime)), ringSetback(roof)),
-      })),
-    );
-    items.push(
-      item(
-        'road-setback',
-        'B1',
-        'Road-side building line',
-        roadClearances.length
-          ? roadClearances.every(({ measured, required }) => measured + DISTANCE_TOLERANCE >= required)
-          : 'not checked',
-        roadClearances.length ? Math.min(...roadClearances.map(({ measured }) => measured)) : '—',
-        roadClearances.length ? Math.min(...roadClearances.map(({ required }) => required)) : '—',
-        'm',
-        !roadClearances.length ? 'No surveyed or tagged road frontage.' : undefined,
+    // Setbacks are measured edge by edge, each against its own requirement (never one global minimum).
+    const road = perEdge(
+      front.flatMap((f) =>
+        f.rowEdges.map((edge) => ({
+          edge: edgeNumber(edge),
+          side: 'road' as const,
+          measured: minDistance(edge),
+          required: Math.max(roadSetback(f.w, roadClassFor(limitRegime)), ringSetback(roof)),
+        })),
       ),
     );
+    items.push({
+      ...item(
+        'road-setback',
+        ['B1', 'B5', 'B6', ...hrRules],
+        'Road-side building line',
+        road.governing ? road.rows.every(({ pass }) => pass) : 'not checked',
+        road.governing?.measured ?? '—',
+        road.governing?.required ?? '—',
+        'm',
+        road.governing ? road.reason : 'No surveyed or tagged road frontage.',
+      ),
+      edges: road.rows,
+    });
     const side = edges.filter(({ tag }) => tag.kind !== 'road');
     const sideNeeded = Math.max(sideSetback(limitRegime), ringSetback(roof));
-    const sideDistance = Math.min(Infinity, ...side.map((edge) => minDistance(edge)));
-    if (side.length)
-      items.push(
-        item(
-          'side-setback',
-          'B4',
-          'Side and rear setbacks',
-          sideDistance + DISTANCE_TOLERANCE >= sideNeeded,
-          sideDistance,
-          sideNeeded,
-          'm',
-        ),
-      );
-    const water = side.flatMap((edge) =>
-      edge.tag.kind === 'water'
-        ? [{ provided: minDistance(edge), required: waterSetback(edge.tag.widthClass) }]
-        : [],
+    const sides = perEdge(
+      side.map((edge) => ({
+        edge: edgeNumber(edge),
+        side: sideOf(edge),
+        measured: minDistance(edge),
+        required: sideNeeded,
+      })),
     );
-    if (water.length)
-      items.push(
-        item(
-          'water-setback',
-          'B2',
-          'Waterfront no-build setback',
-          water.every(({ provided, required }) => provided + DISTANCE_TOLERANCE >= required),
-          Math.min(...water.map(({ provided }) => provided)),
-          Math.min(...water.map(({ required }) => required)),
+    if (sides.governing)
+      items.push({
+        ...item(
+          'side-setback',
+          ['B4', 'B5', 'B6', ...hrRules],
+          'Side and rear setbacks',
+          sides.rows.every(({ pass }) => pass),
+          sides.governing.measured,
+          sides.governing.required,
           'm',
+          sides.reason,
         ),
-      );
+        edges: sides.rows,
+      });
+    const water = perEdge(
+      side.flatMap((edge) =>
+        edge.tag.kind === 'water'
+          ? [
+              {
+                edge: edgeNumber(edge),
+                side: 'water' as const,
+                measured: minDistance(edge),
+                required: waterSetback(edge.tag.widthClass),
+              },
+            ]
+          : [],
+      ),
+    );
+    if (water.governing)
+      items.push({
+        ...item(
+          'water-setback',
+          ['B2', 'Z9'],
+          'Waterfront no-build setback',
+          water.rows.every(({ pass }) => pass),
+          water.governing.measured,
+          water.governing.required,
+          'm',
+          water.reason,
+        ),
+        edges: water.rows,
+      });
     const plantingStrips = front.filter(({ road }) => road.l2Listed).flatMap(({ rowEdges }) => rowEdges);
     if (plantingStrips.length) {
       const min = Math.min(...plantingStrips.map((edge) => minDistance(edge)));
@@ -381,7 +459,7 @@ export function checkDesign(
       items.push(
         item(
           'planned-row',
-          'Z10',
+          ['Z10'],
           'Planned road right of way',
           !planned && !wrongSide,
           planned || wrongSide ? 'overlap' : 'clear',
@@ -437,33 +515,49 @@ export function checkDesign(
     items.push(
       item(
         'regime',
-        'B6',
+        ['B6', ...(regime === 'LR9' ? (['B4'] as RuleId[]) : []), ...GFA_RULES],
         'Roof deck and floor-area regime',
         declaredHR || lowRiseFits,
-        `${roof.toFixed(2)} m roof deck · ${gfa.toFixed(2)} m²`,
-        declaredHR ? 'High-rise / extra-large envelope' : `${heightCap} m · < ${areaCap} m²`,
+        `${formatLength(roof)} roof deck · ${formatArea(gfa)}`,
+        declaredHR
+          ? 'High-rise / extra-large envelope'
+          : `${formatLength(heightCap)} · < ${formatArea(areaCap)}`,
       ),
     );
     if (appliesHR && lane) {
-      const distance = Math.min(...[...side, ...roadSegments].map((edge) => minDistance(edge)));
-      const passRing =
-        distance + DISTANCE_TOLERANCE >= rule('B7').params.setback && sectionCovers(plot, lane);
+      const ring = perEdge(
+        [
+          ...roadSegments.map((edge) => ({ edge, side: 'road' as const })),
+          ...side.map((edge) => ({ edge, side: sideOf(edge) })),
+        ].map(({ edge, side: kind }) => ({
+          edge: edgeNumber(edge),
+          side: kind,
+          measured: minDistance(edge),
+          required: rule('B7').params.setback,
+        })),
+      );
+      const distance = ring.governing?.measured ?? Infinity;
+      const passRing = ring.rows.every(({ pass }) => pass) && sectionCovers(plot, lane);
       const accessVerdict = regimeAllowed('HR', accessRoads);
       const area = hrAccessGfaCap(accessRoads);
-      const highFar = rule('B9').params.far * plot.area();
+      const highFar = rule('B9').params.far * plotArea;
       items.push(
-        item(
-          'high-rise-ring',
-          'B7',
-          'High-rise setback and clear fire lane',
-          passRing,
-          distance,
-          fireWidth,
-          'm',
-        ),
+        {
+          ...item(
+            'high-rise-ring',
+            'B7',
+            'High-rise setback and clear fire lane',
+            passRing,
+            distance,
+            rule('B7').params.setback,
+            'm',
+            ring.reason,
+          ),
+          edges: ring.rows,
+        },
         item(
           'high-rise-road',
-          'B8',
+          ['B8', ...GFA_RULES],
           'High-rise road width and frontage',
           accessVerdict.allowed && gfa <= area + AREA_TOLERANCE,
           accessVerdict.reason,
@@ -471,7 +565,7 @@ export function checkDesign(
         ),
         item(
           'high-rise-far',
-          'B9',
+          ['B9', ...GFA_RULES],
           'High-rise floor-area ratio',
           gfa <= highFar + AREA_TOLERANCE,
           gfa,
@@ -542,7 +636,7 @@ export function checkDesign(
           'Environmental assessment flag',
           'info',
           units >= eia.units || netArea >= eia.usableArea ? 'Triggered' : 'Below thresholds',
-          `≥ ${eia.units} units or ≥ ${eia.usableArea} m² usable area`,
+          `≥ ${eia.units} units or ≥ ${formatArea(eia.usableArea)} usable area`,
         ),
       );
     } else {

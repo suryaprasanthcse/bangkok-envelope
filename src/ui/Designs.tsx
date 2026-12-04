@@ -1,9 +1,9 @@
 import type { CheckItem } from '../check/result';
 import type { RenderedDesign } from '../worker/protocol';
+import { formatArea as area, formatLength, formatNumber, formatQuantity } from '../format';
 import { RuleStatus } from './Rules';
 
-const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-const area = (value: number) => `${number.format(value)} m²`;
+const sideLabels = { road: 'Road side', side: 'Side', rear: 'Rear', water: 'Water side' };
 const levelName = (level: number) => (level < 0 ? `B${-level}` : level === 0 ? 'Ground' : `${level + 1}`);
 const useNames = {
   residential: 'Residential',
@@ -29,14 +29,35 @@ function Checklist({ checklist }: { checklist: CheckItem[] }) {
             </div>
             <dl className="check-values">
               <dt>Measured</dt>
-              <dd>
-                {typeof item.value === 'number' ? number.format(item.value) : item.value} {item.unit}
-              </dd>
+              <dd>{formatQuantity(item.value, item.unit)}</dd>
               <dt>Requirement</dt>
-              <dd>
-                {typeof item.limit === 'number' ? number.format(item.limit) : item.limit} {item.unit}
-              </dd>
+              <dd>{formatQuantity(item.limit, item.unit)}</dd>
             </dl>
+            {item.edges && item.edges.length > 0 && (
+              <table className="edge-table" data-testid={`edges-${item.id}`}>
+                <caption>Measured per plot edge</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Edge</th>
+                    <th scope="col">Side</th>
+                    <th scope="col">Measured</th>
+                    <th scope="col">Required</th>
+                    <th scope="col">Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {item.edges.map((edge) => (
+                    <tr key={`${edge.edge}-${edge.side}`}>
+                      <th scope="row">Edge {edge.edge}</th>
+                      <td>{sideLabels[edge.side]}</td>
+                      <td>{formatLength(edge.measured)}</td>
+                      <td>{formatLength(edge.required)}</td>
+                      <td>{edge.pass ? 'Pass' : 'Fail'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             <p>
               {item.reason ??
                 (item.result === 'pass'
@@ -47,8 +68,17 @@ function Checklist({ checklist }: { checklist: CheckItem[] }) {
             </p>
             <footer>
               <span>
-                {item.ruleId} · {item.citation}
+                {item.citation}
                 {item.decision ? ` · ${item.decision}` : ''}
+              </span>
+              <span className="rule-basis" data-testid="check-basis">
+                Depends on{' '}
+                {item.basis.map((b, i) => (
+                  <span key={b.ruleId}>
+                    {i > 0 ? ', ' : ''}
+                    {b.ruleId} ({b.status})
+                  </span>
+                ))}
               </span>
               <RuleStatus status={item.status} />
             </footer>
@@ -146,7 +176,7 @@ export function DesignPanel({
               <tr key={i}>
                 <td>{levelName(floor.level)}</td>
                 <td>{useNames[floor.use]}</td>
-                <td>{number.format(totals.floorAreas[i])}</td>
+                <td>{formatNumber(totals.floorAreas[i])}</td>
               </tr>
             ))}
           </tbody>
@@ -155,7 +185,7 @@ export function DesignPanel({
               <th scope="row" colSpan={2}>
                 Total
               </th>
-              <td>{number.format(totals.gfa)}</td>
+              <td>{formatNumber(totals.gfa)}</td>
             </tr>
           </tfoot>
         </table>

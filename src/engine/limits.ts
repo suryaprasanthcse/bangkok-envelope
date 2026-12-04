@@ -72,6 +72,7 @@ export function computeLimits(
   const space = openSpaceReq({ type: input.type, gfa: cap.gfaMax, plotArea, largestFloor: footprintArea });
   return {
     ...cap,
+    far,
     openSpaceReq: space,
     coverageMax: Math.max(0, plotArea - space),
     heightMax,

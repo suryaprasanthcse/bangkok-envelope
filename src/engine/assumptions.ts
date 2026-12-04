@@ -20,3 +20,20 @@ export const designDefaults = {
   towerMinDepth: 12,
   maxBasements: 3,
 };
+
+/**
+ * Plausibility bounds for user inputs (D-041). Not legal numbers: a road right-of-way outside this range is
+ * almost certainly a typing error, so the engine refuses to compute an envelope and the UI shows why.
+ */
+export const inputBounds = {
+  rowWidth: { min: 1, max: 100 },
+};
+
+/** Null when the ROW width is usable; otherwise the message to show (no envelope is computed). */
+export function rowWidthProblem(name: string, w: number | null): string | null {
+  if (w === null || !Number.isFinite(w)) return `Enter a ROW width for ${name}`;
+  const { min, max } = inputBounds.rowWidth;
+  if (w < min || w > max)
+    return `ROW width for ${name} must be between ${min} and ${max} m (entered ${w} m). No envelope is computed until it is corrected.`;
+  return null;
+}

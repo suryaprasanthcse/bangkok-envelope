@@ -1,6 +1,6 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import type { ManifoldToplevel } from '../geo/manifold';
-import { dot, GEOMETRY_EPSILON, lineSegments, signedArea, subtract } from '../geo/polygon';
+import { areaForLimits, dot, GEOMETRY_EPSILON, lineSegments, signedArea, subtract } from '../geo/polygon';
 import type { Vec2 } from '../geo/projection';
 import { capsule, circle, meshData, offsetToArea, sectionRings, withGeometry } from '../geo/sections';
 import {
@@ -174,7 +174,7 @@ function buildPrepared(
     const prism = (shape: CrossSection, height: number) =>
       height <= 0 || shape.isEmpty() ? emptySolid() : own(Manifold.extrude(shape, height));
     const plot = own(new CrossSection([ring], 'EvenOdd'));
-    const plotArea = plot.area();
+    const plotArea = areaForLimits(plot.area());
     let section = plot;
     let solid = prism(plot, displayHeight);
     let snapshot: Omit<
@@ -457,7 +457,7 @@ export function buildEnvelope(
           regimes[regime].achievableGfa > regimes[best].achievableGfa ? regime : best,
         );
   return {
-    plotArea: regimes.LR9.steps[0].footprintArea,
+    plotArea: areaForLimits(regimes.LR9.steps[0].footprintArea),
     nearStation: prepared.nearStation,
     regimes,
     regimesAllowed,
