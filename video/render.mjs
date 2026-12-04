@@ -22,8 +22,9 @@ const demoUrl = 'http://127.0.0.1:4317/';
 const actions = process.argv.slice(2);
 const localMap = actions.includes('--local-map');
 const narrationOnly = actions.includes('--narration-only');
-if (actions.some((arg) => !['--local-map', '--narration-only'].includes(arg)) || (localMap && narrationOnly)) {
-  throw new Error('Usage: node video/render.mjs [--local-map | --narration-only]');
+const tamil = actions.includes('--tamil');
+if (actions.length > 1 || actions.some((arg) => !['--local-map', '--narration-only', '--tamil'].includes(arg))) {
+  throw new Error('Usage: node video/render.mjs [--local-map | --narration-only | --tamil]');
 }
 
 function run(command, args, cwd = root) {
@@ -345,14 +346,23 @@ async function synthesize(cues, dir) {
   return tasks;
 }
 
+async function synthesizeTamil(cues, dir) {
+  const tasks = cues.map((cue, index) => ({ text: cue.caption, path: join(dir, `speech-${index}.wav`) }));
+  const manifest = join(dir, 'manifest.json');
+  await writeFile(manifest, JSON.stringify(tasks));
+  await run('python', ['-I', join(video, 'narrate-ta.py'), manifest, join(out, 'tamil-voice')]);
+  return tasks;
+}
+
 async function probe(path) {
   const { stdout } = await execFile('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', path]);
   return JSON.parse(stdout);
 }
 
-async function addNarration(cues, total) {
-  const target = join(out, 'explainer.mp4');
-  const original = await probe(target);
+async function addNarration(cues, total, language = 'eng') {
+  const source = join(out, 'explainer.mp4');
+  const target = language === 'tam' ? join(out, 'explainer-tamil.mp4') : source;
+  const original = await probe(source);
   const picture = original.streams.find((stream) => stream.codec_type === 'video');
   if (picture?.codec_name !== 'h264' || Math.abs(Number(original.format.duration) - total) > 1 / fps) {
     throw new Error('Existing explainer picture does not match the narration timeline. Run the full render.');
@@ -361,7 +371,7 @@ async function addNarration(cues, total) {
   const dir = await mkdtemp(join(out, 'narration-'));
   if (dirname(dir) !== out) throw new Error('Narration directory must be inside video/out.');
   try {
-    const tracks = await synthesize(cues, dir);
+    const tracks = await (language === 'tam' ? synthesizeTamil : synthesize)(cues, dir);
     const lengths = await Promise.all(tracks.map(async ({ path }) => Number((await probe(path)).format.duration)));
     const labels = cues.map((_, index) => `[voice${index}]`);
     const clips = cues.map((cue, index) => {
@@ -380,11 +390,11 @@ async function addNarration(cues, total) {
       'loudnorm=I=-16:TP=-1.5:LRA=7[narration]';
     const result = join(dir, 'explainer.mp4');
     await run('ffmpeg', [
-      '-hide_banner', '-loglevel', 'error', '-y', '-i', target,
+      '-hide_banner', '-loglevel', 'error', '-y', '-i', source,
       ...tracks.flatMap(({ path }) => ['-i', path]),
       '-filter_complex', [lead, ...clips, assemble].join(';'),
       '-map', '0:v:0', '-map', '[narration]', '-c:v', 'copy', '-c:a', 'aac',
-      '-ar', '48000', '-b:a', '96k', '-metadata:s:a:0', 'language=eng',
+      '-ar', '48000', '-b:a', '96k', '-metadata:s:a:0', `language=${language}`,
       '-t', String(total), '-movflags', '+faststart', result,
     ]);
     const voiced = await probe(result);
@@ -455,8 +465,13 @@ async function renderPicture(cues, total) {
 const script = await readFile(join(video, 'script.md'), 'utf8');
 const cues = readScript(script);
 const total = cues.at(-1).end;
-const narration = readNarration(script, total);
-await writeSubtitles('explainer.srt', cues);
-await writeSubtitles('narration.srt', narration);
-if (!narrationOnly) await renderPicture(cues, total);
-await addNarration(narration, total);
+if (tamil) {
+  const narration = readNarration(await readFile(join(video, 'narration-ta.md'), 'utf8'), total);
+  await addNarration(narration, total, 'tam');
+} else {
+  const narration = readNarration(script, total);
+  await writeSubtitles('explainer.srt', cues);
+  await writeSubtitles('narration.srt', narration);
+  if (!narrationOnly) await renderPicture(cues, total);
+  await addNarration(narration, total);
+}

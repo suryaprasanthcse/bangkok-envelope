@@ -24,6 +24,18 @@ The narration uses an installed English Windows text-to-speech voice, with FFmpe
 - [explainer.srt](explainer.srt) for the visual cues and [narration.srt](narration.srt) for the spoken explanation.
 - Four PNG review stills in `video/out/stills/`.
 
+## Tamil voiceover
+
+The Tamil version uses the English picture and burned-in cues with the spoken explanation in [narration-ta.md](narration-ta.md). It exports `video/out/explainer-tamil.mp4`.
+
+With the English MP4 already rendered, use:
+
+```powershell
+node video/render.mjs --tamil
+```
+
+For local Tamil synthesis, use Python with ONNX Runtime. Provision the [Piper TTS 1.9.0](https://pypi.org/project/piper-tts/1.9.0/) package in `video/out/tamil-voice/runtime/` and place the `ta_IN-rasa_female-medium.onnx` model and matching `.onnx.json` in `video/out/tamil-voice/`. The [Tamil Rasa voice](https://huggingface.co/tinisoft/piper-ta_IN-rasa_female-medium) is by tinisoft and based on [AI4Bharat Rasa](https://huggingface.co/datasets/ai4bharat/Rasa), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## YouTube
 
-Use **Unlisted** visibility for the MP4. Upload [narration.srt](narration.srt) as English captions for the spoken track. Add the verified watch URL here after the upload.
+Use **Unlisted** visibility for the MP4. For the English version, upload [narration.srt](narration.srt) as English captions for the spoken track. For the Tamil version, set the spoken language to Tamil and credit the Tamil voice model in the description. Add the verified watch URL here after the upload.
