@@ -283,3 +283,9 @@ One entry per call made where the brief or the law left room. The brief says no 
 - Road, side/rear, water and high-rise ring setbacks are measured edge by edge, each against its own requirement. The checklist shows a table (edge number as in the UI, side, measured, required, result); the headline value is the governing edge. Previously the road check compared the smallest distance with the smallest requirement, which could pass a building too close to a narrower road on a corner plot.
 - Basis: V for the method; the statuses come from the rules pack. Owner-directed.
 - Revisit if: a rule's status changes in the rules pack (the checklist follows automatically).
+
+**D-044 · Rule labels follow their effect on the plot, and concepts that are not shown are listed with their reason.** (5 Dec 04:54, P8 follow-up, audit fixes)
+- E1 lists a no-build strip (Z10 planned right of way, Z9 planting strip, Z9/B2 water setback, SA2 riverside band) only when that strip covers more than 0.01 m² of the plot; only then is it subtracted. Before, Z10 and SA2 appeared whenever the site data held such a strip anywhere, so the inland default plot showed "riverside band is provisional" and a "Provisional" badge. The SA2 note and badge now appear only when SA2 applies to the plot.
+- The Designs panel lists each concept the generator tried but does not show, as "<name>: not shown, <reason>", using the reasons the worker already returns (envelope does not fit, or the independent checklist fails). Passing concepts are shown as before.
+- Basis: A (presentation; no rule value changes). Owner-directed after the 5 Dec audit.
+- Revisit if: a strip should be shown as context even when it misses the plot.

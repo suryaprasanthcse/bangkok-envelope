@@ -1,7 +1,7 @@
 import type { SpikeResult } from '../geo/spike';
 import type { MeshOptions } from 'manifold-3d';
 import type { CheckItem } from '../check/result';
-import type { Design } from '../designs/types';
+import type { Design, DesignIssue } from '../designs/types';
 import type { designTotals } from '../designs/programme';
 import type { EnvelopeResult, PhaseAEnvelope, PlotInput, SiteContext } from '../engine/types';
 import type { Regime } from '../rules/helpers';
@@ -23,7 +23,7 @@ export interface FullResult {
   envelope: EnvelopeResult;
   site: ReturnType<typeof inspectSite>;
   designs: RenderedDesign[];
-  issues: { id: Design['id']; reason: string }[];
+  issues: DesignIssue[];
 }
 
 export type WorkerResponse =

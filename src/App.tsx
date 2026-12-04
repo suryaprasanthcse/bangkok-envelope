@@ -621,6 +621,7 @@ export function App() {
           {tab === 'designs' && (
             <DesignPanel
               designs={latest?.designs ?? []}
+              issues={latest?.issues ?? []}
               selected={error ? undefined : inspectedConcept}
               onSelect={setConceptId}
               displayed={showDesign}

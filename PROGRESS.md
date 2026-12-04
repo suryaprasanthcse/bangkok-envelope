@@ -3,7 +3,7 @@
 ## Writer lock
 
 ```
-LOCK: free
+LOCK: claude · P8 follow-up (audit fixes) · since 2026-12-05 04:54 IST
 ```
 
 Only one agent writes to the repo at a time.
@@ -26,11 +26,13 @@ Only one agent writes to the repo at a time.
 | P8 Release candidate | Sat 15:30–16:30 | done (09:21–09:27) | G8 green | ef6ac81 | Root and subpath previews, secret scan and release documentation. D-040. |
 | P8 follow-up (owner review) | Fri 11:03– | done | G8 green | a392c72 | Check statuses, one area format, road-width bounds, per-edge setbacks. D-041–D-043; D-039/D-040 owner-approved. |
 | P8 follow-up (FAR label) | Fri 13:17– | done | G8 green | 5eaf037 | Site panel no longer renders "FARFAR"; README live link. |
-| User: deploy, write-up, submit | Sat 18:00–22:00 | not started | n/a | | Agents do not deploy or submit |
+| User: deploy, write-up, submit | Sat 18:00–22:00 | done (deployed, submitted 5 Dec 04:22 IST) | n/a | | Agents do not deploy or submit |
 
 ## Log (newest first)
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
+
+- 2026-12-05 05:06 IST · P8 follow-up (audit fixes) · Claude · Two gaps from the 5 Dec audit (D-044). (1) E1 listed Z10 and SA2 whenever the site data held a planned right of way or riverside band anywhere, so the inland default plot showed "The riverside band is provisional" and a "Provisional" badge on E1 and E8. `src/engine/envelope.ts` now lists and subtracts each no-build strip (Z10, Z9, Z9/B2, SA2) only when it covers more than 0.01 m² of the plot. (2) Concepts the generator drops (envelope does not fit, or the independent checklist fails) are now listed in the Designs panel as "<name>: not shown, <reason>" from the worker's existing `issues`. Tests added: G4 `strip-labels.test.ts` (real committed site data: default plot has no Z10/SA2 and no provisional step; a plot on the real 0–3 m riverside band lists SA2 and loses area; fails against the old code), a Z10/Z9 assertion in the D-005 test, a G5 test for dropped-concept names and reasons, and two G7 browser tests (default-plot E1 without riverside or planned-road label; not-shown concepts listed with their reasons), which G8 also runs on both previews. The first `npm run check` failed only in the G8 `/test-base/` preview: `the live geometry and drag frames stay within budget` timed out waiting for the floor-area change while every test in that pass ran about twice as slow; the same test passed in G6 and in the root preview of that run. Re-run unchanged: `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass · G4 pass · G5 pass · G6 pass · G7 pass · G8 pass`; `G8 GREEN: release build, preview and secret scan pass (76.7s)` (0.815 MB JavaScript gzipped; 17 passed at / and at /test-base/). `dist/` rebuilt. · commit (see next entry) · next: owner pushes and redeploys.
 
 - 2026-12-04 13:22 IST · P8 follow-up (FAR label) · Claude (build session) · The binding-limit label ("FAR") and the equation ("FAR 6 × plot …") were two inline elements with nothing between them, so the Site panel read "FARFAR 6 × plot …". Each is now its own line ("Binding limit: FAR", then the equation). New G6 test reads the block's rendered text for condo (FAR) and office (office tier) and requires "FAR … × plot … = …" exactly once on its own line; it fails against the previous code. Added the live link https://bangkok-envelope.netlify.app to the top of README.md. `dist/` rebuilt by G8. · `check GREEN: lint pass · typecheck pass · G0 pass · G1 pass · G2 pass · G3 pass · G4 pass · G5 pass · G6 pass · G7 pass · G8 pass` · commit 5eaf037 · next: owner.
 

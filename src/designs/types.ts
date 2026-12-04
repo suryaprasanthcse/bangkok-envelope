@@ -35,3 +35,11 @@ export interface Design {
   unitArea?: number;
   efficiency?: number;
 }
+
+/** A concept that is not shown: it does not fit the envelope or its independent checklist fails. */
+export interface DesignIssue {
+  id: Design['id'];
+  name: string;
+  /** Lower-case fragment, shown after "<name>: not shown, ". */
+  reason: string;
+}

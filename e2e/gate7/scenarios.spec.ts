@@ -144,6 +144,47 @@ test('real riverside overlap shows the red warning and the provisional envelope 
   await expect(caps).not.toContainText('Provisional');
 });
 
+test('the default inland plot shows no riverside or planned-road label on E1 (D-044)', async ({ page }, info) => {
+  await page.goto('./');
+  await expect(page.getByTestId('gfa-max')).toBeVisible();
+  await expect(page.getByTestId('riverside-warning')).toHaveCount(0);
+  const steps = page.locator('ol.step-list button');
+  await expect(steps).toHaveCount(9);
+  await expect(page.locator('ol.step-list')).not.toContainText('Provisional');
+  const e1 = page.getByRole('button', { name: /E1.*No-build strips/ });
+  await e1.click();
+  const description = page.locator('.step-description');
+  await expect(description).toContainText('E1 · No-build strips');
+  await expect(description).not.toContainText(/provisional/i);
+  await expect(description).not.toContainText(/\bSA2\b|\bZ10\b/);
+  await picture(page, info, 'default-e1');
+});
+
+test('concepts that are not shown are listed with their reason (D-044)', async ({ page }, info) => {
+  await ready(page);
+  const [x, y] = await page.evaluate(() => window.__envelopeFixture!.ring()[0]);
+  const narrow: Vec2[] = [
+    [0, 0],
+    [28, 0],
+    [28, 60],
+    [0, 60],
+  ];
+  await place(page, at([x, y], 30, 'condo', narrow));
+  const dropped = await page.evaluate(() => window.__envelopeFixture!.result()!.issues);
+  expect(dropped.map(({ id }) => id)).toContain('G1');
+  await page.getByRole('button', { name: 'Designs', exact: true }).click();
+  const lines = page.getByTestId('design-issue');
+  await expect(lines).toHaveCount(dropped.length);
+  for (const issue of dropped) {
+    await expect(lines.filter({ hasText: issue.name })).toHaveText(`${issue.name}: not shown, ${issue.reason}.`);
+  }
+  await expect(lines.filter({ hasText: 'Tower on podium' })).toContainText(
+    'Tower on podium: not shown, fails Continuous front open space',
+  );
+  await expect(page.locator('.concept-grid button')).toHaveCount(2);
+  await picture(page, info, 'designs-not-shown');
+});
+
 test('Taksin and Krung Thonburi warnings follow their geography', async ({ page }, info) => {
   await ready(page);
   const taksin = interior((p) => p.kind === 'taksin' && p.zone === 1, [100.4931, 13.7263]);

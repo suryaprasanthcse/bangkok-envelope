@@ -289,6 +289,8 @@ describe('G4 golden fixtures', () => {
     input.roads[0].l2Listed = true;
     const result = buildRegime(wasm, input, 'HR');
     areaNear(result.steps[1].footprintArea, 40 * 44);
+    // Both strips cover part of this plot, so E1 lists both rules (D-044).
+    expect(result.steps[1].ruleIds).toEqual(['Z10', 'Z9']);
     areaNear(result.steps[3].footprintArea, 28 * 34);
     expect(envelopeHeightAt(result.steps[8], [20, 10])).toBeCloseTo(72, 1);
   });

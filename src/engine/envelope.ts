@@ -35,6 +35,7 @@ import type {
 export { heightPlan } from './height-plane';
 
 const DISPLAY_CEILING = 300; // BLUEPRINT §5 upper limit for the plot prism, metres
+const STRIP_EFFECT_AREA = 0.01; // m², the BLUEPRINT §6 area tolerance; smaller overlaps are not a strip (D-044)
 
 const stepInfo: Record<StepId, { title: string; note: string }> = {
   E0: { title: 'Plot prism', note: 'Start with the full plot at the display height.' },
@@ -241,41 +242,48 @@ function buildPrepared(
     save('E0', []);
     const strips: RuleId[] = [];
     if (active('E1')) {
-      const masks = (site.plannedRightsOfWay ?? []).map((polygon) =>
-        own(new CrossSection(polygon, 'EvenOdd')),
-      );
+      const masks: CrossSection[] = [];
+      // A strip and its rules count only when the strip covers part of this plot (D-044), not merely because
+      // the site data holds such a strip somewhere.
+      const addStrip = (ruleIds: RuleId[], parts: CrossSection[]) => {
+        if (!parts.length) return;
+        const mask = parts.length === 1 ? parts[0] : own(CrossSection.union(parts));
+        if (own(section.intersect(mask)).area() <= STRIP_EFFECT_AREA) return;
+        masks.push(mask);
+        for (const id of ruleIds) if (!strips.includes(id)) strips.push(id);
+      };
       const planned = plannedStrips(front);
-      if (planned.length) masks.push(own(new CrossSection(planned, 'Positive')));
-      if (masks.length) strips.push('Z10');
+      addStrip(
+        ['Z10'],
+        [
+          ...(site.plannedRightsOfWay ?? []).map((polygon) => own(new CrossSection(polygon, 'EvenOdd'))),
+          ...(planned.length ? [own(new CrossSection(planned, 'Positive'))] : []),
+        ],
+      );
       const l2 = front.filter(({ road }) => road.l2Listed).flatMap(({ rowEdges }) => rowEdges);
-      if (l2.length) {
-        masks.push(buffered(l2, rule('Z9').params.l2Strip));
-        strips.push('Z9');
-      }
+      if (l2.length) addStrip(['Z9'], [buffered(l2, rule('Z9').params.l2Strip)]);
       const water = edges.filter(
         (edge): edge is PlotEdge & { tag: Extract<PlotEdge['tag'], { kind: 'water' }> } =>
           edge.tag.kind === 'water',
       );
       if (water.length) {
-        masks.push(
-          own(
-            new CrossSection(
-              water.map((edge) => capsule(edge, waterSetback(edge.tag.widthClass))),
-              'Positive',
+        addStrip(
+          ['Z9', 'B2'],
+          [
+            own(
+              new CrossSection(
+                water.map((edge) => capsule(edge, waterSetback(edge.tag.widthClass))),
+                'Positive',
+              ),
             ),
-          ),
+          ],
         );
-        if (!strips.includes('Z9')) strips.push('Z9');
-        strips.push('B2');
       }
       if (provisional) {
-        const noBuild = riversideRule.bands.flatMap((band, index) =>
-          band.maxHeight === 0 ? riverBandMasks(index) : [],
+        addStrip(
+          ['SA2'],
+          riversideRule.bands.flatMap((band, index) => (band.maxHeight === 0 ? riverBandMasks(index) : [])),
         );
-        if (noBuild.length) {
-          masks.push(...noBuild);
-          strips.push('SA2');
-        }
       }
       removePlanMask(masks);
     }

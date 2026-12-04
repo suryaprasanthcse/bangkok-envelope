@@ -125,6 +125,33 @@ describe('G5 designs and independent checks', () => {
     expect(checkDesign(wasm, soi, low).items.find(({ id }) => id === 'regime')?.result).toBe('fail');
   });
 
+  it('keeps the name and reason of every concept it does not show (D-044)', () => {
+    const rect = (w: number, d: number): Vec2[] => [
+      [0, 0],
+      [w, 0],
+      [w, d],
+      [0, d],
+    ];
+    // 28 × 60 m on a 30 m road: both towers fail the independent B16 front open-space check.
+    const failing = plot(rect(28, 60), 30, 'condo');
+    const failed = generateDesigns(wasm, failing, buildEnvelope(wasm, failing));
+    expect(failed.designs.map(({ id }) => id)).toEqual(['G2', 'G4']);
+    const tower = failed.issues.find(({ id }) => id === 'G1')!;
+    expect(tower.name).toBe('Tower on podium');
+    expect(tower.reason).toMatch(/^fails Continuous front open space \(0\.00 m against ≥ [\d.]+ m continuous/);
+    expect(tower.reason).not.toMatch(/ m m\b|wide m\)/);
+    // 50 × 30 m: the basement tower does not fit the envelope at all.
+    const shallow = plot(rect(50, 30), 30, 'condo');
+    const infeasible = generateDesigns(wasm, shallow, buildEnvelope(wasm, shallow)).issues;
+    expect(infeasible).toEqual([
+      {
+        id: 'G3',
+        name: 'Tower with basement parking',
+        reason: 'the available envelope cannot fit the concept’s footprint and programme',
+      },
+    ]);
+  });
+
   it('A7 switches to the minimum plane when the narrower frontage length exceeds 60 m', () => {
     const input = plot(R1, 30, 'condo', true);
     const generated = generateDesigns(wasm, input, buildEnvelope(wasm, input));

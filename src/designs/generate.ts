@@ -27,7 +27,8 @@ import type { Vec2 } from '../geo/projection';
 import { offsetToArea, sectionRings, withGeometry } from '../geo/sections';
 import { openSpaceReq, permeableReq, regimeMaxHeight, rule, type Regime } from '../rules/helpers';
 import { programmeParking } from './programme';
-import type { AccessStrip, Design, DesignOptions, Floor } from './types';
+import type { AccessStrip, Design, DesignIssue, DesignOptions, Floor } from './types';
+import { formatQuantity } from '../format';
 
 const GEOMETRY_MARGIN = 0.001;
 const MIN_AREA = 0.01;
@@ -325,6 +326,10 @@ function buildConcept(
   });
 }
 
+/** A checklist value for a reason line; text values already carry their own units. */
+const shown = (value: number | string, unit: string) =>
+  typeof value === 'number' ? formatQuantity(value, unit) : value;
+
 export function generateDesigns(
   wasm: ManifoldToplevel,
   input: PlotInput,
@@ -355,7 +360,7 @@ export function generateDesigns(
     },
   ];
   const designs: Design[] = [];
-  const issues: { id: Design['id']; reason: string }[] = [];
+  const issues: DesignIssue[] = [];
   const lowRoof = buildRegime(wasm, input, low, site, {
     phase: 'A',
     enabledCuts: ['E1', 'E2', 'E3', 'E5', 'E6'],
@@ -375,7 +380,8 @@ export function generateDesigns(
     if (!concept) {
       issues.push({
         id: strategy.id,
-        reason: 'The available envelope cannot fit the concept’s footprint and programme.',
+        name: strategy.name,
+        reason: 'the available envelope cannot fit the concept’s footprint and programme',
       });
       continue;
     }
@@ -384,7 +390,13 @@ export function generateDesigns(
     if (failures.length) {
       issues.push({
         id: strategy.id,
-        reason: failures.map(({ label, value, limit }) => `${label} (${value} against ${limit})`).join(', '),
+        name: strategy.name,
+        reason: `fails ${failures
+          .map(
+            ({ label, value, limit, unit }) =>
+              `${label} (${shown(value, unit)} against ${shown(limit, unit)})`,
+          )
+          .join(', ')}`,
       });
       continue;
     }

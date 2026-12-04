@@ -1,4 +1,5 @@
 import type { CheckItem } from '../check/result';
+import type { DesignIssue } from '../designs/types';
 import type { RenderedDesign } from '../worker/protocol';
 import { formatArea as area, formatLength, formatNumber, formatQuantity } from '../format';
 import { RuleStatus } from './Rules';
@@ -89,14 +90,30 @@ function Checklist({ checklist }: { checklist: CheckItem[] }) {
   );
 }
 
+/** Concepts the generator tried but does not show, each with its reason (D-044). */
+function NotShown({ issues }: { issues: DesignIssue[] }) {
+  if (!issues.length) return null;
+  return (
+    <ul className="design-issues" data-testid="design-issues" aria-label="Concepts not shown">
+      {issues.map((issue) => (
+        <li key={issue.id} data-testid="design-issue">
+          <strong>{issue.name}</strong>: not shown, {issue.reason}.
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function DesignPanel({
   designs,
+  issues,
   selected,
   onSelect,
   displayed,
   onDisplay,
 }: {
   designs: RenderedDesign[];
+  issues: DesignIssue[];
   selected: RenderedDesign | undefined;
   onSelect: (id: string) => void;
   displayed: boolean;
@@ -107,6 +124,7 @@ export function DesignPanel({
       <section className="panel-section">
         <h2>Concept designs</h2>
         <p>No concept fits the current inputs. Adjust the plot or road, then compare again.</p>
+        <NotShown issues={issues} />
       </section>
     );
   const { design, totals, checklist } = selected;
@@ -129,6 +147,7 @@ export function DesignPanel({
           </button>
         ))}
       </div>
+      <NotShown issues={issues} />
       <label className="check-control design-toggle">
         <input type="checkbox" checked={displayed} onChange={(event) => onDisplay(event.target.checked)} />{' '}
         Show this design in 3D
