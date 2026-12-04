@@ -20,7 +20,7 @@ Only one agent writes to the repo at a time.
 | P2 Rules pack and compiler | Fri 10:00–12:30 | done (07:28–07:45) | G2 green | a904b9c | 36 rules, all quotes found; G2.4 GIS check skipped until P3. D-030–D-033 |
 | P3 Site data | Fri 12:30–14:30 | done (07:46–07:55) | G3 green | e51275c | 0.77 MB gzipped; default plot on Charoen Nakhon (30 m) |
 | P4 Envelope engine | Fri 14:30–19:30 | done (resumed 08:22–08:23) | G4 green | 5f57da8 | E0–E8, limits, 15 tests including A2–A8 and the Phase A budget. D-034. |
-| P5 Designs and checker | Fri 19:30–23:30 | not started | G5 | | |
+| P5 Designs and checker | Fri 19:30–23:30 | blocked (08:24) | G5 not run | | B16 is missing conditions from BKK clause 52(6). See Open issues. |
 | P6 Map, 3D and live loop | Sat 07:30–11:30 | not started | G6 | | |
 | P7 UI and client polish | Sat 11:30–15:30 | not started | G7 | | |
 | P8 Release candidate | Sat 15:30–16:30 | not started | G8 | | |
@@ -29,6 +29,8 @@ Only one agent writes to the repo at a time.
 ## Log (newest first)
 
 Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (paste the summary line) · commit hash · next step`
+
+- 2026-12-04 08:24 IST · P5 · Codex · Stopped during checker preparation under the owner's missing-rule stop condition. B16's fallback for buildings away from a public way is incomplete against the extracted ordinance. The rules pack and RESEARCH.md have not been edited. · G5 not run · P4 green at `5f57da8`; lock free · next: owner review of the B16 scope below.
 
 - 2026-12-04 08:23 IST · P4 · Codex · E0–E8 and limits verified on rectangle, L-shape, corner, riverside, Taksin and station fixtures. Geometry invariants and the 30-vertex Phase A performance gate passed. A2b reports 119 required and 120 allocated spaces and checks allocated ≥ required (D-034). · `G4 GREEN: vitest pass (4.4s)`; 15 tests. · commit 5f57da8 · next: P5 programme, designs and independent checker.
 
@@ -46,6 +48,7 @@ Format: `YYYY-MM-DD HH:MM IST · part · who · what changed · gate result (pas
 
 ## Open issues
 
+- **P5 blocker — B16.** S7 p. 15, BKK clause 52(6), includes an exemption for residential buildings of up to three storeys in the fallback provision. Where the fallback applies, the open space must run continuously for at least one-sixth of the outside perimeter, may include adjoining side space, and must connect to the public way by an internal road at least 6 m wide. If it passes beneath a building, the clear height must be at least 5 m. RESEARCH §3.2 and the B16 pack entry omit these conditions. The P5 independent checker would otherwise report a pass for layouts it has not checked against those conditions. Proposed for owner review: expand the documented B16 scope, add the cited conditions as data, and test the exemption, continuous frontage and access geometry before treating B16 as a passing check.
 - BMA GIS licence unstated (D-015 fallback ready).
 - Riverside ordinance text unread (D-007). Apply the provisional caps; replace them if the gazette text becomes readable.
 - Parking counts toward FAR: still **inferred** (B13).
