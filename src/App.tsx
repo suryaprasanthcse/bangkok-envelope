@@ -487,8 +487,10 @@ export function App() {
                     <div className="primary-metric">
                       <dt>Maximum floor area</dt>
                       <dd data-testid="gfa-max">{formatArea(envelope.limits.gfaMax)}</dd>
-                      <small data-testid="gfa-binding">{envelope.limits.gfaBinding}</small>
-                      <small data-testid="gfa-equation">
+                      <small className="metric-line">
+                        Binding limit: <span data-testid="gfa-binding">{envelope.limits.gfaBinding}</span>
+                      </small>
+                      <small className="metric-line" data-testid="gfa-equation">
                         FAR {Number(envelope.limits.far.toFixed(4))} × plot {formatArea(envelope.plotArea)} ={' '}
                         {formatArea(envelope.limits.far * envelope.plotArea)}
                       </small>

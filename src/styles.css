@@ -685,3 +685,10 @@ thead th:last-child {
   color: #a1260d;
   font-weight: 600;
 }
+
+.metric-line {
+  display: block;
+  margin-top: 2px;
+  color: #4f6764;
+  font-size: 11px;
+}

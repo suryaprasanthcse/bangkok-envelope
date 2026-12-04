@@ -257,3 +257,24 @@ test('areas use one format everywhere and the floor-area cap equals FAR × the d
   // The plot area in the checklist ("Building within plot") equals the Site panel's plot area.
   expect(areas).toContain(plot);
 });
+
+test('the floor-area block shows the binding limit and "FAR … × plot …" on separate lines, once', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect(page.getByTestId('gfa-max')).toBeVisible();
+  const block = page.locator('.primary-metric');
+  for (const type of ['condo', 'office'] as const) {
+    await page.getByTestId('building-type').selectOption(type);
+    await expect(page.getByTestId('gfa-binding')).toHaveText(type === 'condo' ? 'FAR' : 'office tier');
+    // innerText is the text as rendered, so labels that run together on screen would show up here.
+    const text = await block.innerText();
+    expect(text).not.toMatch(/FAR[ \t]*FAR/);
+    expect(text.match(/FAR [\d.]+ × plot /g) ?? []).toHaveLength(1);
+    const lines = text.split('\n').map((line) => line.trim());
+    expect(
+      lines.filter((line) => /^FAR [\d.]+ × plot [\d,]+\.\d{2} m² = [\d,]+\.\d{2} m²$/.test(line)),
+    ).toHaveLength(1);
+    expect(lines).toContain(`Binding limit: ${type === 'condo' ? 'FAR' : 'office tier'}`);
+  }
+});
